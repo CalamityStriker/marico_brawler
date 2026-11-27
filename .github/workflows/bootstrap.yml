@@ -49,8 +49,8 @@ jobs:
           root = Path.cwd().resolve()
           bundle_dir = root / ".marico_bundle"
           parts = sorted(bundle_dir.glob("part-*"))
-          if len(parts) != 5:
-              raise RuntimeError(f"Expected 5 bundle parts, found {len(parts)}")
+          if len(parts) != 8:
+              raise RuntimeError(f"Expected 8 bundle parts, found {len(parts)}")
           encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
           archive = lzma.decompress(base64.b64decode(encoded, validate=True))
           with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
