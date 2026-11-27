@@ -1,0 +1,97 @@
+name: Materialize second-pass Marico submission
+
+on:
+  push:
+    paths:
+      - ".transfer/ready"
+
+permissions:
+  contents: write
+
+jobs:
+  restore-test-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Reconstruct and verify second-pass source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          import io
+          import lzma
+          import shutil
+          import tarfile
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          transfer = root / ".transfer"
+          parts = sorted(transfer.glob("part-*"))
+          expected_lengths = [7268] * 15 + [7260]
+          actual_lengths = [len(p.read_text(encoding="ascii").strip()) for p in parts]
+          if len(parts) != 16 or actual_lengths != expected_lengths:
+              raise SystemExit(
+                  f"Transfer integrity failure: {len(parts)} parts, lengths={actual_lengths}"
+              )
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          if len(encoded) != 116280:
+              raise SystemExit(f"Unexpected Base64 length: {len(encoded)}")
+          compressed = base64.b64decode(encoded, validate=True)
+          archive = lzma.decompress(compressed)
+          with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+              members = tar.getmembers()
+              for member in members:
+                  target = (root / member.name).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"Unsafe archive path: {member.name}")
+              tar.extractall(root, filter="data")
+          shutil.rmtree(transfer)
+          (root / ".github" / "workflows" / "materialize.yml").unlink()
+          print(f"Archive verified and restored: {len(members)} entries.")
+          PY
+
+      - name: Install application and evaluation dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Static and syntax validation
+        run: |
+          python -m compileall -q app tests scripts
+          node --check app/static/app.js
+
+      - name: Run complete acceptance, adversarial and scenario tests
+        env:
+          MARICO_DB_PATH: /tmp/marico-materialize.sqlite3
+        run: pytest -q --junitxml=marico-second-pass-tests.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: marico-second-pass-test-results
+          path: marico-second-pass-tests.xml
+          if-no-files-found: ignore
+
+      - name: Commit complete second-pass project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "A100: strengthen Marico AI sales agent and validation evidence"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
