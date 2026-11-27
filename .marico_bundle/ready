@@ -1,1 +1,1 @@
-Verified five-part source transfer bundle. Restore and test on the marico A100 runner.
+Verified eight ordered transfer segments (including corrected split segment 3). Re-run A100 restore.
