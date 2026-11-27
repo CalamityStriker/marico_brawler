@@ -1,1 +1,1 @@
-Transfer validated: 66,600 Base64 characters across eight contiguous segments. Re-run A100 restore.
+Validated 8-piece source archive. Restore, test, and commit using hosted CI.
