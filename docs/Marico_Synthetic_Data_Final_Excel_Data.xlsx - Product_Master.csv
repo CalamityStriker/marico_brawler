@@ -1,0 +1,21 @@
+SKU_ID,Brand,Product_Name,Pack_Size,Category,MRP_INR,Distributor_Billing_Price_INR,Selling_Unit,MOQ_Units
+P001,Parachute,Parachute Coconut Oil,500 ml,Coconut oil,220,176,piece,1
+P002,Parachute,Parachute Coconut Oil,200 ml,Coconut oil,105,84,piece,1
+P003,Parachute,Parachute Coconut Oil,1 litre,Coconut oil,410,328,piece,1
+P004,Parachute,Parachute Advansed Jasmine,200 ml,Coconut oil,120,96,piece,1
+P005,Parachute,Parachute Advansed Aloe Vera,200 ml,Coconut oil,125,100,piece,1
+P006,Saffola,Saffola Gold,1 litre,Edible oil,210,168,1-litre pack,1
+P007,Saffola,Saffola Gold,5 litre,Edible oil,1025,820,5-litre pack,1
+P008,Saffola,Saffola Active,1 litre,Edible oil,195,156,1-litre pack,1
+P009,Saffola,Saffola Oats,500 g,Foods,190,152,piece,1
+P010,Saffola,Saffola Oats,1 kg,Foods,350,280,piece,1
+P011,Saffola,Saffola Masala Oats,40 g,Foods,20,16,sachet,1
+P012,Livon,Livon Serum,100 ml,Personal care,180,144,piece,1
+P013,Livon,Livon Serum,50 ml,Personal care,105,84,piece,1
+P014,Set Wet,Set Wet Hair Gel,250 g,Personal care,125,100,piece,1
+P015,Set Wet,Set Wet Deodorant,150 ml,Personal care,220,176,piece,1
+P016,Parachute,Parachute Hair Cream,100 g,Personal care,95,76,piece,1
+P017,Nihar,Nihar Naturals Coconut Oil,200 ml,Coconut oil,95,76,piece,1
+P018,Nihar,Nihar Naturals Coconut Oil,500 ml,Coconut oil,185,148,piece,1
+P019,Saffola,Saffola Honey,500 g,Foods,225,180,piece,1
+P020,Saffola,Saffola Peanut Butter,340 g,Foods,250,200,piece,1

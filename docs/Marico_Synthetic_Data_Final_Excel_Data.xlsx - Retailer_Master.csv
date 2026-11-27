@@ -1,0 +1,101 @@
+Retailer_ID,Retailer_Name,City,State,Preferred_Language,Outlet_Type,Retailer_Segment,Distributor_ID,Synthetic_Contact_ID,Estimated_Monthly_Sales_INR
+R001,Sharma Traders,Jaipur,Rajasthan,Hindi,Kirana,Low,D001,TEST-0001,34144
+R002,Modern Kirana Store,Lucknow,Uttar Pradesh,Hindi,Kirana,Low,D001,TEST-0002,27082
+R003,Friends Provisions,Delhi,Delhi,Hindi,Mini-mart,Medium,D001,TEST-0003,153563
+R004,Anand Traders,Indore,Madhya Pradesh,Hindi,Provision Store,Medium,D001,TEST-0004,100926
+R005,Mahalaxmi Daily Needs,Ahmedabad,Gujarat,Gujarati,Provision Store,Medium,D001,TEST-0005,92156
+R006,Balaji Traders,Surat,Gujarat,Gujarati,Kirana,Low,D001,TEST-0006,55108
+R007,Ganesh Kirana Store,Mumbai,Maharashtra,Hindi,Provision Store,Rural / Semi-urban,D001,TEST-0007,55535
+R008,Patel General Store,Pune,Maharashtra,Marathi,Kirana,Medium,D001,TEST-0008,117930
+R009,Om Daily Needs,Nagpur,Maharashtra,Marathi,Provision Store,Medium,D001,TEST-0009,128520
+R010,Patel Provisions,Chennai,Tamil Nadu,Tamil,General Store,Low,D001,TEST-0010,60005
+R011,Ganesh Traders,Coimbatore,Tamil Nadu,Tamil,Provision Store,High,D002,TEST-0011,347772
+R012,Gupta Stores,Madurai,Tamil Nadu,Tamil,Kirana,Low,D002,TEST-0012,51290
+R013,Anand Daily Needs,Hyderabad,Telangana,Telugu,Mini-mart,Medium,D002,TEST-0013,165909
+R014,Kumar Stores,Vijayawada,Andhra Pradesh,Telugu,Mini-mart,High,D002,TEST-0014,327159
+R015,Ganesh Daily Needs,Bengaluru,Karnataka,Kannada,Kirana,Rural / Semi-urban,D002,TEST-0015,47343
+R016,Sri Lakshmi Provision Store,Kochi,Kerala,Malayalam,Mini-mart,Low,D002,TEST-0016,76909
+R017,Ganesh Mart,Kolkata,West Bengal,Bengali,Kirana,Medium,D002,TEST-0017,141348
+R018,Sri Lakshmi Agency,Bhubaneswar,Odisha,Odia,Provision Store,Low,D002,TEST-0018,47293
+R019,Om General Store,Patna,Bihar,Hindi,Kirana,Medium,D002,TEST-0019,145612
+R020,National Agency,Guwahati,Assam,Assamese,General Store,Rural / Semi-urban,D002,TEST-0020,39504
+R021,Friends General Store,Jaipur,Rajasthan,Hindi,Kirana,Medium,D003,TEST-0021,122487
+R022,National Stores,Lucknow,Uttar Pradesh,Hindi,Kirana,Rural / Semi-urban,D003,TEST-0022,20161
+R023,Patel Agency,Delhi,Delhi,Hindi,General Store,Low,D003,TEST-0023,68237
+R024,Balaji Mart,Indore,Madhya Pradesh,Hindi,General Store,Medium,D003,TEST-0024,150686
+R025,Ganesh Daily Needs,Ahmedabad,Gujarat,Gujarati,General Store,Low,D003,TEST-0025,54588
+R026,Mohammed General Store,Surat,Gujarat,Gujarati,General Store,Medium,D003,TEST-0026,152603
+R027,Gupta Stores,Mumbai,Maharashtra,Hindi,General Store,High,D003,TEST-0027,197668
+R028,A1 Stores,Pune,Maharashtra,Marathi,Mini-mart,Medium,D003,TEST-0028,97342
+R029,A1 Mart,Nagpur,Maharashtra,Marathi,Mini-mart,Medium,D003,TEST-0029,92363
+R030,Krishna Super Store,Chennai,Tamil Nadu,Tamil,Kirana,Medium,D003,TEST-0030,168259
+R031,Mohammed Kirana Store,Coimbatore,Tamil Nadu,Tamil,Mini-mart,High,D004,TEST-0031,245183
+R032,New Bharat Traders,Madurai,Tamil Nadu,Tamil,Kirana,High,D004,TEST-0032,301275
+R033,Modern General Store,Hyderabad,Telangana,Telugu,Mini-mart,High,D004,TEST-0033,204448
+R034,Mahalaxmi Mart,Vijayawada,Andhra Pradesh,Telugu,Mini-mart,Medium,D004,TEST-0034,101579
+R035,Om Traders,Bengaluru,Karnataka,Kannada,Mini-mart,Medium,D004,TEST-0035,171303
+R036,National Stores,Kochi,Kerala,Malayalam,Kirana,High,D004,TEST-0036,195331
+R037,Gupta General Store,Kolkata,West Bengal,Bengali,General Store,Low,D004,TEST-0037,57954
+R038,Friends Kirana Store,Bhubaneswar,Odisha,Odia,General Store,High,D004,TEST-0038,228712
+R039,Anand Stores,Patna,Bihar,Hindi,Kirana,Medium,D004,TEST-0039,157924
+R040,Anand Provisions,Guwahati,Assam,Assamese,Provision Store,Medium,D004,TEST-0040,121467
+R041,Ganesh Provision Store,Jaipur,Rajasthan,Hindi,Kirana,Medium,D005,TEST-0041,119321
+R042,Balaji Provisions,Lucknow,Uttar Pradesh,Hindi,Provision Store,High,D005,TEST-0042,206209
+R043,Sai Kirana Store,Delhi,Delhi,Hindi,Mini-mart,High,D005,TEST-0043,244037
+R044,National Provisions,Indore,Madhya Pradesh,Hindi,Provision Store,Low,D005,TEST-0044,68769
+R045,Sri Lakshmi Provision Store,Ahmedabad,Gujarat,Gujarati,General Store,Rural / Semi-urban,D005,TEST-0045,63655
+R046,Balaji Stores,Surat,Gujarat,Gujarati,Provision Store,Medium,D005,TEST-0046,106685
+R047,Royal General Store,Mumbai,Maharashtra,Hindi,Kirana,Medium,D005,TEST-0047,163136
+R048,Kumar Traders,Pune,Maharashtra,Marathi,Mini-mart,High,D005,TEST-0048,222357
+R049,Sri Lakshmi Kirana Store,Nagpur,Maharashtra,Marathi,General Store,Medium,D005,TEST-0049,151511
+R050,Gupta Traders,Chennai,Tamil Nadu,Tamil,General Store,Medium,D005,TEST-0050,85229
+R051,Sai Agency,Coimbatore,Tamil Nadu,Tamil,General Store,Low,D006,TEST-0051,74117
+R052,New Bharat Mart,Madurai,Tamil Nadu,Tamil,Mini-mart,Rural / Semi-urban,D006,TEST-0052,36770
+R053,City Traders,Hyderabad,Telangana,Telugu,Kirana,Low,D006,TEST-0053,32084
+R054,City Stores,Vijayawada,Andhra Pradesh,Telugu,General Store,Rural / Semi-urban,D006,TEST-0054,29915
+R055,Mahalaxmi Mart,Bengaluru,Karnataka,Kannada,Provision Store,High,D006,TEST-0055,266051
+R056,Ganesh Agency,Kochi,Kerala,Malayalam,General Store,Low,D006,TEST-0056,32559
+R057,Royal General Store,Kolkata,West Bengal,Bengali,Provision Store,Medium,D006,TEST-0057,158193
+R058,Friends Kirana Store,Bhubaneswar,Odisha,Odia,Kirana,Medium,D006,TEST-0058,155574
+R059,Sharma Agency,Patna,Bihar,Hindi,General Store,Low,D006,TEST-0059,72148
+R060,Patel Daily Needs,Guwahati,Assam,Assamese,Provision Store,Medium,D006,TEST-0060,121145
+R061,Krishna Daily Needs,Jaipur,Rajasthan,Hindi,General Store,Medium,D007,TEST-0061,171384
+R062,Ganesh Provision Store,Lucknow,Uttar Pradesh,Hindi,Kirana,High,D007,TEST-0062,341353
+R063,Mahalaxmi Mart,Delhi,Delhi,Hindi,Mini-mart,Medium,D007,TEST-0063,159516
+R064,Mahalaxmi Agency,Indore,Madhya Pradesh,Hindi,Kirana,Medium,D007,TEST-0064,176463
+R065,Balaji Daily Needs,Ahmedabad,Gujarat,Gujarati,Provision Store,Medium,D007,TEST-0065,178453
+R066,Mahalaxmi Provision Store,Surat,Gujarat,Gujarati,Kirana,Medium,D007,TEST-0066,86057
+R067,Anand Stores,Mumbai,Maharashtra,Hindi,General Store,Medium,D007,TEST-0067,144799
+R068,Sharma Kirana Store,Pune,Maharashtra,Marathi,Mini-mart,Low,D007,TEST-0068,36526
+R069,City Kirana Store,Nagpur,Maharashtra,Marathi,Provision Store,High,D007,TEST-0069,299658
+R070,Om Provisions,Chennai,Tamil Nadu,Tamil,General Store,Rural / Semi-urban,D007,TEST-0070,44223
+R071,A1 Super Store,Coimbatore,Tamil Nadu,Tamil,Provision Store,Low,D008,TEST-0071,41203
+R072,Friends Super Store,Madurai,Tamil Nadu,Tamil,Kirana,Low,D008,TEST-0072,42996
+R073,City Traders,Hyderabad,Telangana,Telugu,General Store,Low,D008,TEST-0073,60399
+R074,Ganesh Provision Store,Vijayawada,Andhra Pradesh,Telugu,Provision Store,High,D008,TEST-0074,236086
+R075,Krishna General Store,Bengaluru,Karnataka,Kannada,Kirana,Medium,D008,TEST-0075,135069
+R076,Anand Mart,Kochi,Kerala,Malayalam,Mini-mart,Rural / Semi-urban,D008,TEST-0076,34569
+R077,Krishna Agency,Kolkata,West Bengal,Bengali,General Store,Rural / Semi-urban,D008,TEST-0077,46996
+R078,A1 General Store,Bhubaneswar,Odisha,Odia,Mini-mart,Medium,D008,TEST-0078,124057
+R079,Om Provision Store,Patna,Bihar,Hindi,Kirana,Low,D008,TEST-0079,26767
+R080,Krishna Provision Store,Guwahati,Assam,Assamese,Mini-mart,High,D008,TEST-0080,301031
+R081,Om Daily Needs,Jaipur,Rajasthan,Hindi,Mini-mart,Medium,D009,TEST-0081,129692
+R082,Patel Super Store,Lucknow,Uttar Pradesh,Hindi,Provision Store,Medium,D009,TEST-0082,178176
+R083,Patel General Store,Delhi,Delhi,Hindi,General Store,Medium,D009,TEST-0083,112411
+R084,A1 Kirana Store,Indore,Madhya Pradesh,Hindi,Provision Store,Medium,D009,TEST-0084,108569
+R085,New Bharat Provisions,Ahmedabad,Gujarat,Gujarati,General Store,Low,D009,TEST-0085,72078
+R086,Sri Lakshmi Provisions,Surat,Gujarat,Gujarati,Mini-mart,Rural / Semi-urban,D009,TEST-0086,59390
+R087,Mahalaxmi Kirana Store,Mumbai,Maharashtra,Hindi,Kirana,Medium,D009,TEST-0087,170520
+R088,National Provisions,Pune,Maharashtra,Marathi,Provision Store,Low,D009,TEST-0088,76290
+R089,Sai Kirana Store,Nagpur,Maharashtra,Marathi,Mini-mart,Medium,D009,TEST-0089,164874
+R090,Sri Lakshmi Mart,Chennai,Tamil Nadu,Tamil,General Store,Low,D009,TEST-0090,55129
+R091,Friends Traders,Coimbatore,Tamil Nadu,Tamil,Mini-mart,Medium,D010,TEST-0091,150539
+R092,Anand Traders,Madurai,Tamil Nadu,Tamil,Mini-mart,Medium,D010,TEST-0092,112177
+R093,Om Provisions,Hyderabad,Telangana,Telugu,Kirana,Medium,D010,TEST-0093,167580
+R094,Mohammed Provision Store,Vijayawada,Andhra Pradesh,Telugu,Provision Store,Medium,D010,TEST-0094,107802
+R095,Balaji Traders,Bengaluru,Karnataka,Kannada,Kirana,Medium,D010,TEST-0095,81330
+R096,Krishna Super Store,Kochi,Kerala,Malayalam,Mini-mart,Medium,D010,TEST-0096,111499
+R097,Sharma Kirana Store,Kolkata,West Bengal,Bengali,General Store,Medium,D010,TEST-0097,109045
+R098,Anand Daily Needs,Bhubaneswar,Odisha,Odia,Mini-mart,Medium,D010,TEST-0098,152544
+R099,Modern Daily Needs,Patna,Bihar,Hindi,Provision Store,Rural / Semi-urban,D010,TEST-0099,32754
+R100,Sri Lakshmi Stores,Guwahati,Assam,Assamese,General Store,Medium,D010,TEST-0100,95670
