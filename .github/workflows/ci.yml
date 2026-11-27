@@ -39,7 +39,7 @@ jobs:
 
   a100-smoke:
     name: Optional A100 runner validation
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'A100')
     runs-on: [self-hosted, linux, x64, gpu, a100, marico]
     timeout-minutes: 20
     steps:
