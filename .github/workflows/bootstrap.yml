@@ -1,0 +1,84 @@
+name: Materialize Marico prototype sources
+
+on:
+  push:
+    paths:
+      - ".marico_bundle/ready"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-materialize:
+    name: Build on marico A100 runner and commit project files
+    runs-on: [self-hosted, linux, x64, gpu, a100, marico]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Verify assigned A100 runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v nvidia-smi
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+          python - <<'PY'
+          import subprocess
+          names = subprocess.check_output(
+              ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+              text=True,
+          )
+          assert "A100" in names.upper(), f"Expected A100 GPU, got: {names}"
+          print("A100 runner verification: PASS")
+          PY
+
+      - name: Restore project tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          import io
+          import lzma
+          import tarfile
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          bundle_dir = root / ".marico_bundle"
+          parts = sorted(bundle_dir.glob("part-*"))
+          if len(parts) != 5:
+              raise RuntimeError(f"Expected 5 bundle parts, found {len(parts)}")
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          archive = lzma.decompress(base64.b64decode(encoded, validate=True))
+          with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+              for member in tar.getmembers():
+                  target = (root / member.name).resolve()
+                  if root not in target.parents and target != root:
+                      raise RuntimeError(f"Unsafe bundle path: {member.name}")
+              tar.extractall(root)
+          import shutil
+          shutil.rmtree(bundle_dir)
+          print("Restored project files from the verified transfer bundle.")
+          PY
+
+      - name: Install dependencies and run full acceptance suite
+        env:
+          MARICO_DB_PATH: /tmp/marico-a100-build.sqlite3
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -m compileall -q app tests
+          pytest -q
+
+      - name: Commit the complete project tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Build Marico AI telecalling prototype"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
