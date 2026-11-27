@@ -1,26 +1,37 @@
 # Prototype results and validation
 
-**Build date:** 2026-11-27. **Dataset:** supplied synthetic CSV pack. **Scope:** local functional prototype and automated tests; no live telephony, real retailer contact or live OMS transaction was performed.
+**Build date:** 2026-11-27  
+**Dataset:** supplied Marico synthetic CSV pack  
+**Scope:** functional prototype, automated acceptance suite, and runner validation. No live retailer call or real OMS transaction was performed.
 
-## Results observed from the data
+## Dataset findings
 
-- 100 retailers, 20 SKUs, 1,000 purchase-history lines, 10 distributors, 200 inventory snapshots, 100 preference rows and 19 scenario rows.
-- 97 source-eligible outlets after excluding 3 DNC records.
-- 806/1,000 purchase lines are due by the explicitly assumed 80%-of-cycle rule; each retailer has at least one due line.
-- ₹1,918,060 estimated monthly billing value from average monthly quantity × distributor billing price; descriptive run-rate only.
-- Inventory: 141 Available, 43 Low stock, 16 Out of stock. Latest source snapshot: 2026-11-20.
-- Data integrity checks pass; all 10 distributor mappings cover all 20 SKUs.
+- 100 retailers, 20 SKUs, 1,000 purchase-history lines, 10 distributors, 200 distributor-SKU inventory snapshots, 100 preference rows and 19 scenario rows.
+- 97 source-eligible outlets after excluding 3 do-not-call records.
+- 806/1,000 purchase lines (80.6%) are due by the explicitly assumed 80%-of-purchase-cycle rule. Each retailer has at least one due SKU line. This is a call-prioritisation heuristic, not evidence that the retailer's shelf is empty.
+- ₹1,918,060 indicative monthly distributor-billing value from average monthly quantity × distributor billing price. This is a synthetic run-rate proxy, not realised sales, revenue or incremental uplift.
+- Inventory snapshot: 141 Available, 43 Low stock and 16 Out of stock. The source snapshot is dated 2026-11-20 and must be refreshed before production use.
+- Data integrity checks pass. All 10 distributor mappings cover all 20 SKUs.
+- The challenge brief says 20 scenarios and 100 inventory rows; the supplied tables actually contain 19 scenario records (CS01–CS19) and 200 inventory rows. The prototype preserves and tests the supplied records rather than fabricating missing rows.
 
 ## Functional validation
 
-The local automated suite currently reports **47 passing tests** (`pytest -q`). It covers the data contract, primary/foreign keys, inventory and price checks, retailer identity, DNC, stock constraints, quantity changes, box ambiguity, billing price, callback, complaint and human escalation, cross-sell acceptance, multi-SKU utterances, explicit confirmation and all 19 supplied `CS01`–`CS19` acceptance scenarios, API health/data-quality checks, and the identity-gated proactive recommendation / decline flow.
+- Local automated suite: **47 passed**.
+- GitHub-hosted CI: unit, API and all-scenario acceptance steps passed.
+- Self-hosted `marico` A100 run: GPU visibility check passed for **NVIDIA A100-SXM4-40GB (40,960 MiB, driver 550.90.07)**; full suite reported **47 passed, 1 warning in 19.61s**.
+- Python compilation: `python -m compileall -q app tests` passed.
+- Browser JavaScript syntax: `node --check app/static/app.js` passed.
+- API smoke: `GET /health` returns `status: ok`.
 
-Additional static checks:
+Evidence:
+- [GitHub Actions run — hosted tests and A100 suite](https://github.com/CalamityStriker/marico_brawler/actions/runs/46050316862)
+- [GitHub repository](https://github.com/CalamityStriker/marico_brawler)
 
-- Python bytecode compilation: `python -m compileall -q app tests`
-- Browser JavaScript syntax: `node --check app/static/app.js`
-- API health smoke: `GET /health` returns service status `ok` (also run in CI).
+The one non-blocking warning is emitted by Starlette's test-client integration: it deprecates using `httpx` with `starlette.testclient` and recommends the `httpx2` test transport. The application test result remains green.
 
-## What this result does not claim
+## What the results do not claim
 
-The local 41-test result is not yet a GitHub Actions result. The A100 runner check is triggered by the repository workflow and must be read from the actual Actions run before claiming GPU validation. The project does not use the GPU to train a model; the optional A100 use case is inference via an OpenAI-compatible endpoint. No real call, retailer consent, distributor stock reservation, OMS delivery or commercial uplift was measured.
+- No real phone call, retailer consent, stock reservation, distributor dispatch, OMS delivery or payment was performed.
+- No production telephony/OMS credentials or integrations were supplied; call sessions and order records are simulated and clearly marked as demo captures.
+- The ₹1.918m monthly billing proxy is descriptive, not a sales uplift forecast.
+- No GPU model training, LLM benchmark, speech-quality benchmark, or 500,000-outlet load test was performed. The A100 was used to validate the runner and execute the acceptance suite; sales, stock and order decisions remain deterministic application logic.
