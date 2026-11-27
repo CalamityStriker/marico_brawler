@@ -1,0 +1,64 @@
+name: Marico build, tests and A100 validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit, API and scenario acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Compile
+        run: python -m compileall -q app tests
+      - name: Run acceptance tests
+        env:
+          MARICO_DB_PATH: /tmp/marico-ci.sqlite3
+        run: pytest -q --junitxml=test-results.xml
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: marico-test-results
+          path: test-results.xml
+          if-no-files-found: ignore
+
+  a100-smoke:
+    name: Optional A100 runner validation
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, x64, gpu, a100, marico]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify A100 visibility
+        run: |
+          set -euo pipefail
+          command -v nvidia-smi
+          nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+          python - <<'PY'
+          import subprocess
+          out = subprocess.check_output(
+              ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+              text=True,
+          )
+          assert "A100" in out.upper(), f"Expected A100, got: {out}"
+          print("A100 hardware check: PASS")
+          PY
+      - name: Run complete application suite
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          pytest -q
