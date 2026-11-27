@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1424"><title>Marico | Intelligent Sales Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">marico<span>.</span></div><div class="brand-sub">INTELLIGENT COMMERCE</div></div></div>
+    <div class="workspace"><span class="live-dot"></span><span>DEMO WORKSPACE</span><span class="workspace-tag">SYNTHETIC</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+      <button class="nav-item" data-page="retailers"><span class="nav-icon">♙</span>Retailers</button>
+      <button class="nav-item" data-page="call"><span class="nav-icon">◉</span>Call studio<span class="nav-pill">LIVE DEMO</span></button>
+      <button class="nav-item" data-page="orders"><span class="nav-icon">▤</span>Orders</button>
+      <button class="nav-item" data-page="operations"><span class="nav-icon">⌁</span>Operations</button>
+      <button class="nav-item" data-page="scenarios"><span class="nav-icon">⚡</span>Scenario lab</button>
+      <button class="nav-item" data-page="insights"><span class="nav-icon">▥</span>Insights</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="system-card"><div class="system-top"><span class="system-orb"></span><span>AGENT STATUS</span><span class="status-ready">READY</span></div><div class="system-title">Sales intelligence core</div><div class="system-caption">Policy engine · Inventory-aware</div></div><div class="profile"><div class="profile-avatar">CS</div><div><b>Marico Taskforce</b><small>Prototype environment</small></div><span class="more">···</span></div></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar"><div class="breadcrumb"><span>MARICO GT</span><i>/</i><b id="crumb">Overview</b></div><div class="top-actions"><div class="snapshot-chip"><span class="snapshot-dot"></span><span id="snapshot-label">Inventory snapshot</span></div><button class="icon-button" title="Refresh data" id="refresh">↻</button><div class="top-avatar">M</div></div></header>
+
+    <section class="page active" id="page-overview">
+      <div class="page-heading"><div><div class="eyebrow">GENERAL TRADE · SALES TRANSFORMATION</div><h1>Good evening. <span>Let's grow the next order.</span></h1><p class="subhead">A retailer-aware sales channel built around better conversations, validated inventory and confirmed orders.</p></div><button class="primary-button" data-goto="call"><span>＋</span> Start a demo call</button></div>
+      <div class="notice-bar"><div class="notice-icon">✦</div><div><b>Prototype mode is active</b><span>All retailers, contacts, prices and stock are synthetic. Orders are saved locally as demo records; no real phone calls or distributor submissions are made.</span></div><button class="notice-close" id="dismiss-notice">×</button></div>
+      <div class="section-row"><div><div class="section-kicker">YOUR NETWORK</div><h2>Business pulse</h2></div><span class="muted-note" id="overview-asof">Loading dataset…</span></div>
+      <div class="metrics-grid" id="metrics-grid">
+        <div class="metric-card"><div class="metric-top">Retailer universe <span>↗</span></div><div class="metric-value skeleton">—</div><div class="metric-foot">Loading records</div></div>
+        <div class="metric-card"><div class="metric-top">Estimated monthly billing <span>₹</span></div><div class="metric-value skeleton">—</div><div class="metric-foot">Calculated from average monthly quantities</div></div>
+        <div class="metric-card"><div class="metric-top">Replenishment signals <span>⌁</span></div><div class="metric-value skeleton">—</div><div class="metric-foot">Purchase lines past reorder threshold</div></div>
+        <div class="metric-card"><div class="metric-top">Callable outlets <span>◉</span></div><div class="metric-value skeleton">—</div><div class="metric-foot">After source DNC exclusions</div></div>
+      </div>
+      <div class="content-grid overview-grid">
+        <div class="panel"><div class="panel-head"><div><div class="section-kicker">NEXT BEST ACTION</div><h3>Priority call queue</h3></div><button class="text-button" data-goto="retailers">View all retailers →</button></div><div id="priority-list" class="priority-list"><div class="empty-loading">Loading call plan…</div></div></div>
+        <div class="panel"><div class="panel-head"><div><div class="section-kicker">LIVE OPERATIONS</div><h3>Control tower</h3></div><span class="live-label"><i></i> SYSTEM READY</span></div><div class="control-list" id="control-list"><div class="empty-loading">Loading operational signals…</div></div><div class="panel-foot">A decision engine with hard checks before any order can be recorded.</div></div>
+      </div>
+      <div class="panel value-panel"><div class="panel-head"><div><div class="section-kicker">PORTFOLIO MIX</div><h3>Estimated monthly billing contribution</h3></div><span class="muted-note">Derived from synthetic purchase history × distributor billing price</span></div><div id="brand-bars" class="brand-bars"></div></div>
+    </section>
+
+    <section class="page" id="page-retailers">
+      <div class="page-heading"><div><div class="eyebrow">OUTLET INTELLIGENCE</div><h1>Retailer <span>network</span></h1><p class="subhead">One profile, one distributor context, one relevant conversation.</p></div></div>
+      <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="retailer-search" placeholder="Search retailer, city, distributor…"></div><div class="toolbar-note" id="retailer-count">100 synthetic outlets</div></div>
+      <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>RETAILER</th><th>LOCATION</th><th>LANGUAGE</th><th>DISTRIBUTOR</th><th>CALL WINDOW</th><th>STATUS</th><th></th></tr></thead><tbody id="retailer-table"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="page-call">
+      <div class="page-heading compact-heading"><div><div class="eyebrow">CONVERSATIONAL COMMERCE</div><h1>Call <span>studio</span></h1><p class="subhead">Simulate a retailer conversation with live catalogue, stock and order controls.</p></div><div class="demo-status"><span class="pulse"></span> SIMULATION ONLY</div></div>
+      <div class="call-layout">
+        <div class="call-center">
+          <div class="call-toolbar"><div><div class="section-kicker">OUTBOUND SIMULATOR</div><h3 id="call-title">Choose a retailer to begin</h3></div><div class="call-state" id="call-state"><i></i> IDLE</div></div>
+          <div class="call-setup" id="call-setup"><div class="setup-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="setup-symbol">◉</div></div><h3>Start with the right context.</h3><p>Choose an outlet. The agent will use its preferred language, purchase cadence, distributor and stock snapshot.</p><div class="setup-form"><div class="search-wrap select-search"><span>⌕</span><input id="call-retailer-search" placeholder="Find a retailer…" autocomplete="off"></div><select id="call-retailer-select"><option value="">Select a retailer</option></select><button class="primary-button full-button" id="start-call">Start simulated call <span>→</span></button></div><div class="setup-foot">Identity is verified before order history is discussed. DNC outlets are blocked.</div></div>
+          <div class="conversation" id="conversation" hidden>
+            <div class="conversation-meta"><span id="conversation-retailer"></span><span class="meta-separator">·</span><span id="conversation-language"></span><select id="language-select" aria-label="Conversation language"></select><button class="end-call" id="end-call">End call</button></div>
+            <div class="messages" id="messages"></div>
+            <div class="voice-bar"><div class="voice-label"><span class="voice-dot"></span><span id="voice-status">Voice input ready</span></div><div class="voice-actions"><button class="mic-button" id="mic-button" title="Speak">🎙</button><button class="speaker-button" id="speaker-button" title="Toggle voice output">◖</button></div></div>
+            <form id="chat-form" class="chat-form"><input id="chat-input" placeholder="Type what the retailer says…" autocomplete="off"><button class="send-button" id="send-button" type="submit">Send <span>↗</span></button></form>
+            <div class="quick-replies"><span>TRY:</span><button data-message="Haan, main hi bol raha hoon">Haan, boliye</button><button data-message="Parachute 500 ml ke 15 pieces de dijiye">Order 15 pieces</button><button data-message="Please make it 10 instead">Change quantity</button><button data-message="I want to speak to a sales representative">Human support</button></div>
+          </div>
+        </div>
+        <aside class="call-context" id="call-context">
+          <div class="context-head"><div><div class="section-kicker">RETAILER INTELLIGENCE</div><h3>Call context</h3></div><span class="context-lock">⌑ PRIVATE</span></div>
+          <div class="context-empty" id="context-empty"><div class="context-icon">⌕</div><b>Waiting for a retailer</b><span>Purchase signals and relevant recommendations will appear here after selection.</span></div>
+          <div id="context-content" hidden></div>
+          <div class="order-draft" id="order-draft"><div class="draft-head"><span>ORDER DRAFT</span><span class="draft-count" id="draft-count">0 lines</span></div><div id="draft-lines" class="draft-lines"><div class="draft-empty">No items added yet</div></div><div class="draft-total"><span>Estimated billing</span><b id="draft-total">₹0</b></div><button id="review-order" class="review-button" disabled>Review & request confirmation <span>→</span></button><div class="draft-hint">No order is saved until the retailer explicitly confirms the read-back.</div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="page-orders"><div class="page-heading"><div><div class="eyebrow">ORDER MANAGEMENT</div><h1>Captured <span>orders</span></h1><p class="subhead">Structured order records generated only after explicit retailer confirmation.</p></div></div><div class="notice-bar compact-notice"><div class="notice-icon">✓</div><div><b>Demo order register</b><span>Orders are stored in local SQLite with `DEMO_CAPTURED` status. No ERP connector is configured.</span></div></div><div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ORDER ID</th><th>RETAILER</th><th>DISTRIBUTOR</th><th>ITEMS</th><th>ORDER VALUE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody id="orders-table"></tbody></table></div></div></section>
+
+    <section class="page" id="page-operations"><div class="page-heading"><div><div class="eyebrow">RELIABILITY & EXCEPTIONS</div><h1>Operations <span>desk</span></h1><p class="subhead">Callbacks, human escalation and data quality without silent failures.</p></div></div><div class="ops-grid"><div class="panel"><div class="panel-head"><div><div class="section-kicker">CALLBACK TASKS</div><h3>Follow-up queue</h3></div><span class="count-chip" id="callback-count">0</span></div><div id="callbacks-list" class="record-list"></div></div><div class="panel"><div class="panel-head"><div><div class="section-kicker">HUMAN HANDOFF</div><h3>Escalations</h3></div><span class="count-chip" id="escalation-count">0</span></div><div id="escalations-list" class="record-list"></div></div></div><div class="panel quality-panel"><div class="panel-head"><div><div class="section-kicker">SOURCE DATA AUDIT</div><h3>Data quality checks</h3></div><span class="passed-chip">✓ PASS</span></div><div id="quality-results"></div></div></section>
+
+    <section class="page" id="page-scenarios"><div class="page-heading"><div><div class="eyebrow">LIVE EVALUATION READINESS</div><h1>Scenario <span>lab</span></h1><p class="subhead">The supplied edge cases are the acceptance contract—not just happy-path demos.</p></div><span class="scenario-count" id="scenario-count">19 SOURCE SCENARIOS</span></div><div class="scenario-banner"><div class="scenario-banner-icon">⚡</div><div><b>Surprise scenario practice</b><span>Test unit ambiguity, language switching, mid-order edits, inventory limits, refusal, wrong-party identity, complaint handling and human handoff.</span></div></div><div class="scenario-grid" id="scenario-grid"></div></section>
+
+    <section class="page" id="page-insights"><div class="page-heading"><div><div class="eyebrow">COMMERCIAL INTELLIGENCE</div><h1>Retailer <span>insights</span></h1><p class="subhead">Find the next most relevant conversation using purchase cadence and assortment signals.</p></div></div><div class="insights-grid"><div class="panel"><div class="panel-head"><div><div class="section-kicker">PREFERRED LANGUAGE</div><h3>Language distribution</h3></div></div><div id="language-bars" class="language-bars"></div></div><div class="panel"><div class="panel-head"><div><div class="section-kicker">VALUE OPPORTUNITY</div><h3>Top SKU contribution</h3></div></div><div id="sku-insights" class="sku-insights"></div></div></div><div class="panel"><div class="panel-head"><div><div class="section-kicker">BUSINESS LOGIC</div><h3>What drives the next best action?</h3></div></div><div class="logic-grid"><div><span>01</span><b>Replenishment due</b><p>Days since last order ≥ 80% of the retailer's stated purchase cycle.</p></div><div><span>02</span><b>Relevant recommendation</b><p>Purchase history and cross-sell preference determine the suggestion—not a generic bestseller list.</p></div><div><span>03</span><b>Distributor stock</b><p>Only the mapped distributor's latest supplied snapshot can validate a proposed quantity.</p></div><div><span>04</span><b>Explicit confirmation</b><p>Read back SKU, pack, units and billing value; no record is created before consent.</p></div></div></div></section>
+
+    <footer class="footer"><span>MARICO · AI-POWERED GENERAL TRADE</span><span>ILLUSTRATIVE SYNTHETIC DATA · BUILD CHALLENGE PROTOTYPE</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>
