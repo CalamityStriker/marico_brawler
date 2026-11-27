@@ -72,6 +72,7 @@ For a persistent container database, set `MARICO_DB_PATH=/app/data/marico.sqlite
 - [API reference](docs/API_REFERENCE.md)
 - [Production roadmap](docs/PRODUCTION_ROADMAP.md)
 - [Prototype results and validation](docs/RESULTS.md)
+- [A100 runner validation](docs/A100_VALIDATION.md)
 
 ## Important assumptions and controls
 
