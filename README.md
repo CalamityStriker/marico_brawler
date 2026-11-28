@@ -73,7 +73,7 @@ The provided synthetic tables do not justify custom fine-tuning: they contain no
 pytest -q
 ```
 
-The tests validate the full distributor/SKU stock matrix, price/MOQ rules, adversarial order-state transitions, DNC/handoff/callback controls, concurrent duplicate-confirmation protection, session lifecycle, multilingual slot protection and all supplied `CS01`–`CS19` scenarios. See [Validation and testing](docs/VALIDATION_AND_TESTING.md) for the 114-test result, six explicit surprise-scenario acceptance tests, reproducible API benchmark and 500k-attempt occupancy model.
+The tests validate the full distributor/SKU stock matrix, price/MOQ rules, adversarial order-state transitions, DNC/handoff/callback controls, concurrent duplicate-confirmation protection, session lifecycle, multilingual slot protection and all supplied `CS01`–`CS19` scenarios. See [Validation and testing](docs/VALIDATION_AND_TESTING.md) for the 115-test result, six explicit surprise-scenario acceptance tests, reproducible local/A100 API benchmarks and 500k-attempt occupancy model.
 
 ## Container
 
