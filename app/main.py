@@ -5,6 +5,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import os
 
+import pandas as pd
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -54,13 +56,33 @@ def dashboard():
 def data_quality():
     return data.validation_summary()
 
+@app.get("/api/model-status")
+def model_status():
+    """Expose whether the optional local NLU is configured/loaded; never return secrets."""
+    parser = engine.intent_parser
+    torch = getattr(parser, "_torch", None)
+    cuda = bool(torch and torch.cuda.is_available())
+    return {
+        "enabled": bool(parser.enabled),
+        "loaded": bool(parser.loaded),
+        "model": parser.model_name or None,
+        "device": "cuda" if cuda else ("cpu" if parser.loaded else "not_loaded"),
+        "load_seconds": round(parser.load_seconds, 2) if parser.load_seconds is not None else None,
+        "confidence_threshold": parser.confidence_threshold,
+        "last_metrics": dict(parser.last_metrics),
+        "failures": engine.nlu_failures,
+        "fallbacks": engine.nlu_fallbacks,
+        "business_policy": "deterministic_authoritative",
+    }
+
 @app.get("/api/retailers")
 def retailers(q: str = ""):
     rows = data.all_retailers(q)
+    dnc_overrides = store.dnc_overrides()
     for row in rows:
         pref = data.preference(row["Retailer_ID"]) or {}
         source_dnc = str(pref.get("Do_Not_Call_Flag", "No")).strip().lower() in {"yes", "true", "1"}
-        row["do_not_call"] = store.is_dnc(row["Retailer_ID"], source_dnc)
+        row["do_not_call"] = source_dnc or row["Retailer_ID"] in dnc_overrides
         row["preferred_calling_window"] = pref.get("Preferred_Calling_Window")
         row["typical_order_value_inr"] = pref.get("Typical_Order_Value_INR")
     return {"items": rows, "count": len(rows)}
@@ -90,6 +112,13 @@ def start_call(payload: StartCall):
 def send_message(call_id: str, payload: MessageInput):
     try:
         return engine.respond(call_id, payload.message, payload.confidence)
+    except KeyError:
+        raise HTTPException(404, "Call session not found")
+
+@app.post("/api/calls/{call_id}/end")
+def end_call(call_id: str):
+    try:
+        return engine.end_call(call_id)
     except KeyError:
         raise HTTPException(404, "Call session not found")
 
@@ -135,27 +164,61 @@ def scenarios():
 
 @app.get("/api/call-plan")
 def call_plan():
-    """Return a schedule-aware demo call queue; never starts a real phone call."""
+    """Return a simulation-only call queue using due, stock, DNC and schedule signals."""
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
     minute = now.hour * 60 + now.minute
+    due_counts = data.call_plan_signals()
+    latest = pd.to_datetime(data.inventory.Last_Updated, errors="coerce").max()
+    snapshot_date = latest.date() if pd.notna(latest) else None
+    snapshot_age = (now.date() - snapshot_date).days if snapshot_date else None
+    snapshot_fresh = snapshot_age is not None and 0 <= snapshot_age <= 3
     rows = []
-    due = data.purchases.merge(data.preferences[["Retailer_ID", "Purchase_Frequency_Days"]], on="Retailer_ID")
-    due["due"] = due.Days_Since_Last_Order >= due.Purchase_Frequency_Days * 0.8
-    due_counts = due.groupby("Retailer_ID").due.sum().to_dict()
+    dnc_overrides = store.dnc_overrides()
     for retailer in data.all_retailers():
         pref = data.preference(retailer["Retailer_ID"]) or {}
         source_dnc = str(pref.get("Do_Not_Call_Flag", "No")).strip().lower() in {"yes", "true", "1"}
-        blocked = store.is_dnc(retailer["Retailer_ID"], source_dnc)
+        blocked = source_dnc or retailer["Retailer_ID"] in dnc_overrides
         window = str(pref.get("Preferred_Calling_Window", ""))
         try:
             start, end = [int(x.split(":")[0]) * 60 + int(x.split(":")[1]) for x in window.split("-")]
             in_window = start <= minute < end
         except Exception:
             in_window = False
-        priority = int(due_counts.get(retailer["Retailer_ID"], 0)) * 10 + int(retailer["Estimated_Monthly_Sales_INR"] / 10000)
-        rows.append({**retailer, "preferred_calling_window": window, "due_sku_lines": int(due_counts.get(retailer["Retailer_ID"], 0)), "do_not_call": blocked, "in_preferred_window_now": in_window, "eligible_for_live_call": (not blocked and in_window), "demo_priority_score": priority})
-    rows.sort(key=lambda x: (x["do_not_call"], not x["in_preferred_window_now"], -x["demo_priority_score"]))
-    return {"items": rows, "current_time_ist": now.isoformat(timespec="minutes"), "note": "This is a planning queue only. The prototype does not dial phone numbers."}
+        counts = due_counts.get(retailer["Retailer_ID"], {})
+        due_lines = int(counts.get("due_sku_lines", 0))
+        due_in_stock = int(counts.get("due_in_stock_sku_lines", 0))
+        due_oos = int(counts.get("due_out_of_stock_sku_lines", 0))
+        priority = due_in_stock * 12 + int(float(retailer["Estimated_Monthly_Sales_INR"]) / 10000)
+        rows.append({
+            **retailer,
+            "preferred_calling_window": window,
+            "due_sku_lines": due_lines,
+            "due_in_stock_sku_lines": due_in_stock,
+            "due_out_of_stock_sku_lines": due_oos,
+            "do_not_call": blocked,
+            "in_preferred_window_now": in_window,
+            "contact_window_eligible": (not blocked and in_window),
+            "contact_scheduling_status": (
+                "DNC_BLOCKED" if blocked else ("OPEN_NOW" if in_window else "WAIT_FOR_PREFERRED_WINDOW")
+            ),
+            "eligible_for_demo_call": not blocked,
+            "live_dialing_enabled": False,
+            "requires_stock_refresh_before_live_order": not snapshot_fresh,
+            "demo_priority_score": priority,
+        })
+    rows.sort(key=lambda x: (
+        x["do_not_call"], not x["in_preferred_window_now"],
+        -x["due_in_stock_sku_lines"], -x["demo_priority_score"], x["Retailer_ID"]
+    ))
+    return {
+        "items": rows,
+        "current_time_ist": now.isoformat(timespec="minutes"),
+        "inventory_snapshot_date": str(snapshot_date) if snapshot_date else None,
+        "inventory_snapshot_age_days": snapshot_age,
+        "inventory_snapshot_fresh": snapshot_fresh,
+        "live_dialing_enabled": False,
+        "note": "Simulation-only planning queue. Due lines are ranked only when the mapped distributor snapshot has at least MOQ stock. Contact-window eligibility is advisory and DNC is enforced. Live dialing and live stock reservation are not enabled.",
+    }
 
 if __name__ == "__main__":
     import uvicorn

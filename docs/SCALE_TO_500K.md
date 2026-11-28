@@ -1,83 +1,92 @@
-# Scale roadmap: 500,000 outlets called in one day
+# Scale roadmap: 500,000 outlet call attempts in one day
 
-500,000 outbound call attempts/day is a contact-centre and carrier-capacity problem as much as an AI problem. Capacity depends on attempt duration, answer rate, retry policy, local time windows, carrier connect limits, conversation occupancy and human escalation rate. The values below are planning arithmetic, not a vendor quote or benchmark.
+500,000 outbound **attempts** per day is primarily a carrier, media, regional operations and distributed workflow problem. It is not solved by adding one large GPU. Required capacity depends on attempt duration, successful-answer rate, retry rules, preferred calling windows, carrier calls-per-second limits, concurrency, human transfer volume and market-level policy.
 
-## First-pass capacity arithmetic
+## Capacity assumptions and reproducible occupancy model
 
-Assume the target is 500,000 **attempts** across a 12-hour operating day. If the target instead means 500,000 successful conversations, required attempts are higher by the inverse of the answer rate.
+The included simulation uses the following explicit assumptions:
 
-| Operating window | Average dial attempts/second |
-|---|---:|
-| 8 hours | 17.36 |
-| 10 hours | 13.89 |
-| 12 hours | 11.57 |
+| Input | Value | Interpretation |
+|---|---:|---|
+| Daily unique outlet attempts | 500,000 | Attempts, not successful conversations |
+| Calling window | 12 hours | Must be validated against regional calling rules/preferences |
+| Peak-to-average arrival factor | 1.8× | Assumed intraday concentration |
+| Mean channel occupancy | 150 seconds | Assumption; no real calls were measured |
+| Duration distribution | Lognormal, sigma 0.45 | Simulation assumption |
+| Target channel utilisation | 70% | Leaves headroom for bursts/retries |
+| Seed | 20261128 | Reproducible random stream |
 
-For a 12-hour day, assume 150 seconds of average call occupancy per attempt and 70% planned utilisation:
+For 12 hours:
 
-- Average concurrent sessions = 11.57 attempts/s × 150 s ≈ **1,736**.
-- Concurrency with 30% headroom (70% utilisation) ≈ **2,480**.
-- A 1.8× peak-hour multiplier implies roughly **4,460** concurrent sessions at that planning utilisation.
+- Average arrival rate = 500,000 / 43,200 = **11.574 attempts/sec**.
+- Assumed peak arrival rate = 11.574 × 1.8 = **20.833 attempts/sec**.
+- Little's Law average concurrency = 11.574 × 150 = **1,736 sessions**.
+- Peak concurrency at the assumed peak rate = 20.833 × 150 = **3,125 sessions**.
+- At 70% target utilisation, conservative analytical capacity = 3,125 / 0.70 = **4,465 channels**.
 
-If the same 500,000 attempts were compressed into 8 hours, concurrency at 150-second occupancy would be ≈2,604 at 100% occupancy; with 70% utilisation and a 1.8× peak factor, plan near **6,700**. Capacity must be recalculated using measured mean and p95 occupancy, answer rates and market calling windows. If 500,000 means completed retailer conversations, multiply the attempt budget by `1 / answer_rate` and model retries separately.
+The seeded random occupancy simulation observed 2,505 maximum concurrent sessions; at 70% utilisation that is 3,579 channels. Use **4,465** as the more conservative initial planning number until real call-duration and peak-arrival distributions are measured. Machine-readable output is saved in `scale_simulation_500k.json`.
+
+If the target means 500,000 **completed conversations** rather than attempts, attempt volume must be divided by the measured answer rate, with retries and duplicate-contact caps separately modelled. No answer-rate assumption has been inserted here.
 
 ## Target production architecture
 
 ```mermaid
 flowchart TB
-  S[CRM + distributor data + consent/DND] --> Q[Campaign planner + time-window optimiser]
-  Q --> K[Durable outbound work queue]
-  K --> D[Dialler / SIP / CPaaS capacity pool]
-  D --> V[Streaming media gateway]
-  V --> A[ASR + language ID]
-  A --> O[Conversation orchestrator]
-  O --> P[Deterministic sales policy]
-  P --> C[Cache + live catalogue/price/ATP APIs]
-  O --> M[LLM inference pool]
-  M --> T[TTS / audio stream]
-  T --> V
-  O --> H[Human agent transfer queue]
-  P --> OMS[OMS order API + inventory reservation]
-  O --> E[Event bus / analytics / audit]
-  E --> W[Monitoring + experimentation]
+  CRM[CRM + retailer master + consent/DNC] --> PLAN[Campaign planner + time-window optimiser]
+  PLAN --> QUEUE[Durable regional outbound work queue]
+  QUEUE --> ADMIT[Admission control / CPS / trunk limits]
+  ADMIT --> CARRIER[Approved dialler / SIP / CPaaS]
+  CARRIER --> MEDIA[Regional streaming media gateways]
+  MEDIA --> ASR[Streaming multilingual ASR + language ID]
+  ASR --> ORCH[Stateless conversation orchestrator]
+  ORCH --> POLICY[Deterministic order / consent / stock policy]
+  POLICY --> DATA[Retailer + catalogue + price + live ATP APIs]
+  ORCH --> MODEL[Batching multilingual model inference pool]
+  MODEL --> TTS[Regional streaming TTS]
+  TTS --> MEDIA
+  POLICY --> OMS[OMS order + transactional inventory reservation]
+  ORCH --> HUMAN[Human escalation / callback queue]
+  ORCH --> EVENTS[Durable event bus + audit]
+  EVENTS --> OBS[Metrics, experiments, alerting and reconciliation]
 ```
 
 ### 1. Campaign and compliance plane
 
-- Build daily eligible lists using consent, DND, preference, territory and distributor data. Apply local calling-time rules and contact-frequency caps before scheduling.
-- Use a durable queue (Kafka/Pulsar/SQS-equivalent) partitioned by region/distributor and retailer key. Persist attempts and outcomes before advancing a retailer to the next retry.
-- Use deterministic retry/backoff, idempotency, suppression after opt-out, number reputation controls and a global kill switch.
-- Protect carrier capacity with admission control, CPS limits, trunk reservation and circuit breakers. Agree throughput and number provisioning with the telephony provider before rollout.
+- Eligibility is computed before enqueue: valid consent/lawful basis, DNC, local calling-hour rules, retailer preference, distributor readiness and contact-frequency caps.
+- Partition durable queues by region/distributor while preserving retailer-level ordering and deduplication.
+- Enforce carrier CPS/trunk caps and global/region kill switches. Retry and backoff must be idempotent and must not bypass opt-out suppression.
+- Separate “attempt”, “ring”, “answered”, “verified conversation”, “human transfer” and “accepted OMS order” as distinct events and KPIs.
 
-### 2. Real-time media and AI plane
+### 2. Media and AI plane
 
-- Stream audio through a regional media gateway; detect answer machine, silence, interruptions and barge-in.
-- Run streaming ASR with language identification and confidence. Use regional vocabulary, product names, pack sizes and code-switch evaluation sets.
-- Route simple intents to deterministic dialogue templates; use LLM reasoning only inside narrowly scoped, validated tasks. Avoid a large model call for every turn.
-- Batch or stream TTS by language/voice. Cache static phrases and product pronunciations. Use low-latency regional inference pools.
-- A100-class GPUs can serve a quantised/optimised conversational model or multilingual speech model, depending on the selected stack. Separate ASR, LLM and TTS capacity pools so one bottleneck does not consume all GPU memory. Autoscale on queue depth, time-to-first-token/audio and p95 latency—not GPU utilisation alone.
+- Use regional media gateways and streaming ASR/TTS. Evaluate accents, language switching, noise, barge-in, long pauses and product/pack pronunciation.
+- Route deterministic common flows to templates; reserve the LLM for constrained intent/slot and language tasks. Avoid a heavyweight model call on every conversational turn.
+- Serve the multilingual LLM through a dedicated continuously batched inference pool (for example, vLLM/TGI/SGLang) with per-request deadline, queue depth controls, model version, per-language latency and fallback templates.
+- Size model capacity using measured prompt/output tokens per turn, tokens/sec per GPU, peak simultaneous turns and end-to-end latency. The local 121-example evaluation will establish a first baseline; it is not a 500k-call load test.
+- Keep ASR, LLM and TTS capacity pools separate so one resource bottleneck does not starve the others. A100 class GPUs can support model inference workloads, but carrier channels and audio processing require their own capacity plan.
 
 ### 3. Transaction plane
 
-- Read catalogue, price, promotions, retailer mapping and available-to-promise inventory through versioned APIs.
-- Before order submission, revalidate stock and price, reserve inventory and create an OMS order with an idempotency key. Handle partial fulfilment and reservation expiry explicitly.
-- Publish order status events back to the orchestrator. Never tell a retailer an order is placed until the OMS confirms acceptance.
-- Keep a transactional audit of identity verification, consent, transcript/recording policy, SKU, quantities, price version, stock version, confirmation and human intervention.
+- Use versioned catalogue, billing-price, promotion, retailer mapping and available-to-promise APIs.
+- At order submission, revalidate stock/price, reserve inventory transactionally and create the OMS order with an idempotency key.
+- Do not tell a retailer an order is placed until the OMS acknowledges it. Handle partial fulfilment, reservation expiry, price changes and retries explicitly.
+- Keep an immutable audit trail of identity/consent, transcript policy, SKU/pack/qty, price version, stock version, confirmation and human handoff.
 
 ### 4. Data, observability and resilience
 
-- Cache relatively static catalogue and retailer context, but use short TTLs and version/freshness metadata for price and inventory. Do not treat stale cache as authoritative for order commit.
-- Use regional service deployment, multi-zone queues, stateless orchestrators and durable conversation event state. Provide failover to a human callback queue when model or carrier services fail.
-- Monitor attempts/s, answer rate, concurrent sessions, ASR/TTS latency, model TTFT/turn latency, abandonment, call drops, transfer success, queue lag, cost per completed order, stock mismatch and OMS reconciliation.
-- Redact or tokenise personal data in logs. Apply role-based access, encryption, secrets management, retention limits and audited access to transcripts/recordings.
+- Cache catalogue and retailer context with version metadata; use a short TTL for stock/price. Never use a stale cache as the source of truth at commit.
+- Use stateless orchestrators, durable conversation event state, shared session state, multi-zone queues and regional failover. Provide human callback fallback when carrier/model/OMS dependencies fail.
+- Monitor attempts/sec, answer rate, concurrency, ASR first partial/final latency, LLM TTFT and turn latency, TTS first audio, abandonment, drop rate, escalation success, queue lag, stock mismatch, order reconciliation and cost per accepted order.
+- Apply least-privilege access, encryption, PII redaction, retention limits, audit logging and market-specific data residency.
 
 ## Phased rollout
 
-1. **Prototype:** synthetic dataset, browser role-play, deterministic order logic and unit tests (this repository).
-2. **Integration pilot:** approved CPaaS, real identity/consent source, live catalogue/stock/OMS sandbox, human transfer, small outlet cohort.
-3. **Regional scale:** one or two languages/regions, 5k–20k daily attempts, controlled concurrency ramps, carrier and model cost baseline.
-4. **Multi-region:** 50k–100k/day, active-active queue processing, language-specific quality gates, distributor reconciliation and 24×7 operations.
-5. **500k/day:** expand carrier trunks, media gateways, ASR/TTS/LLM pools and regional orchestration based on measured peak capacity; test traffic surges, partial outages and emergency stop.
+1. **Prototype:** synthetic data, browser role-play, deterministic sales logic and reproducible tests (this repository).
+2. **Integration pilot:** approved CPaaS, real consent/DNC source, live stock/price and OMS sandbox, human handoff, small consenting outlet cohort.
+3. **Regional scale:** one or two languages/markets, 5k–20k daily attempts, staged concurrency ramp, carrier CPS and inference cost baselines.
+4. **Multi-region:** 50k–100k/day, durable distributed sessions, language-specific quality gates, live inventory/OMS reconciliation and 24×7 operations.
+5. **500k/day:** expand carrier trunks, regional media gateways, ASR/TTS/model pools and OMS capacity from measured peak demand; run surge, soak, retry-storm and dependency-failure tests before expansion.
 
-## Non-negotiable gates before 500k/day
+## Non-negotiable scale gates
 
-Legal/consent and DND clearance; verified contact-time policy; live price and inventory APIs; OMS idempotency and reconciliation; language/accent quality thresholds; human escalation coverage; load and chaos tests; security/privacy approval; retailer complaint handling; per-market unit economics. A working demo or an A100 runner alone does not establish these capacities.
+Consent/DNC and calling-time approval; language/accent quality per market; live stock reservation and idempotent OMS commit; zero unconfirmed orders; human fallback; carrier CPS approval; per-market unit economics; load/soak/chaos tests; security/privacy approval; retailer complaint handling; reconciled outcomes. A successful A100 run or a local HTTP benchmark is not evidence of these production capacities.

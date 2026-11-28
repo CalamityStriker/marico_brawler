@@ -14,7 +14,7 @@ import urllib.error
 class LanguageRealizer:
     def __init__(self):
         self.base_url = os.getenv("MARICO_LLM_BASE_URL", "").rstrip("/")
-        self.model = os.getenv("MARICO_LLM_MODEL", "Qwen/Qwen2.5-7B-Instruct")
+        self.model = os.getenv("MARICO_LLM_MODEL", "Qwen/Qwen3-8B")
         self.api_key = os.getenv("MARICO_LLM_API_KEY", "")
         self.timeout = float(os.getenv("MARICO_LLM_TIMEOUT_SECONDS", "8"))
 

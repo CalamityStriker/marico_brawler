@@ -54,6 +54,12 @@ class Store:
             row = conn.execute("SELECT do_not_call FROM retailer_overrides WHERE retailer_id=?", (retailer_id,)).fetchone()
         return bool(row[0]) if row else source_flag
 
+    def dnc_overrides(self) -> set[str]:
+        """Fetch all persisted DNC overrides in one SQLite round trip."""
+        with self._connect() as conn:
+            rows = conn.execute("SELECT retailer_id FROM retailer_overrides WHERE do_not_call=1").fetchall()
+        return {str(row[0]) for row in rows}
+
     def set_dnc(self, retailer_id: str, note: str = "Retailer request") -> None:
         with self._connect() as conn:
             conn.execute("INSERT INTO retailer_overrides(retailer_id,do_not_call,note,updated_at) VALUES(?,?,?,?) ON CONFLICT(retailer_id) DO UPDATE SET do_not_call=1,note=excluded.note,updated_at=excluded.updated_at", (retailer_id, 1, note, self.now()))

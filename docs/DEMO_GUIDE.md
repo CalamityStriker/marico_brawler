@@ -37,3 +37,34 @@ Use a modern browser that supports Web Speech APIs. Microphone access usually re
 - Callback: “I am busy, call me after 5 PM.”
 - Complaint: “My last order arrived with the wrong quantity.”
 - Opt-out: “Do not call me again.”
+
+
+## High-value adversarial demonstration sequence
+
+Use different synthetic retailers for each path and narrate the safety invariant being demonstrated:
+
+1. **Identity and privacy:** start a call, answer as the wrong person, and show that purchase context is not revealed.
+2. **DNC:** request “do not call me again”; show immediate stop and future suppression.
+3. **Ambiguous SKU/pack:** request a brand without pack size and show a clarification instead of guessed SKU selection.
+4. **Quantity and unit ambiguity:** say “10 boxes” and show that the system refuses to invent a box-to-piece conversion.
+5. **Stock and MOQ:** request more than the mapped distributor snapshot or less than MOQ; show the constrained quantity choice.
+6. **Mid-order change:** ask to change a previously read quantity; confirm the old read-back is invalidated.
+7. **Human handoff:** file a complaint or request a sales representative; show that automated selling stops.
+8. **Stale snapshot disclosure:** point to the 2026-11-20 stock date (8 days old on 2026-11-28) and explain why demo records retain provenance but live OMS acceptance requires a fresh stock reservation.
+9. **Concurrency invariant:** show automated test evidence that simultaneous confirmations for one session produce one persisted demo order.
+
+The voice controls use browser speech recognition/synthesis. When unavailable, use typed text; do not describe this as a carrier phone call or a dedicated production ASR/TTS deployment.
+
+
+## Six surprise evaluation cases
+
+The final evaluation brief names six surprise themes. Each has an explicit regression test and can be demonstrated live in the Scenario Lab / Call Studio:
+
+1. **Hindi → English:** start in the retailer's preferred Hindi, then ask for Parachute 500 ml billing price in English; the language changes while the catalogue/billing source remains authoritative.
+2. **Out of stock:** ask for P012 at R002; D001's snapshot shows zero, so the agent refuses the requested line and can discuss an available alternative without auto-adding it.
+3. **Incorrect previous order:** state that the previous delivery had the wrong quantity; the agent opens a complaint escalation and disables further automated selling.
+4. **Mid-order amendment:** add 10 Parachute 500 ml pieces, request 15 instead, review again and explicitly confirm; only 15 is persisted.
+5. **Ten boxes:** request 10 boxes; because units-per-box is absent, the agent asks for sellable units and creates no draft line.
+6. **Refusal + callback:** decline today's order and ask for tomorrow morning; the agent records a pending human-scheduled callback and creates no order.
+
+All calls remain synthetic simulation sessions. These tests do not prove native speech recognition or live carrier behaviour.

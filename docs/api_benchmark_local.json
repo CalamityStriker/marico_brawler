@@ -1,0 +1,89 @@
+{
+  "benchmark": "marico_local_http_api_v1",
+  "scope_note": "Single-process loopback benchmark; not a production cluster or telephony load test.",
+  "configuration": {
+    "read_requests": 1000,
+    "end_to_end_demo_orders": 100,
+    "worker_concurrency": 48,
+    "uvicorn_workers": 1
+  },
+  "read_api": {
+    "count": 1000,
+    "p50_ms": 118.56,
+    "p95_ms": 220.74,
+    "p99_ms": 343.63,
+    "mean_ms": 130.88,
+    "per_endpoint": {
+      "/health": {
+        "count": 143,
+        "p50_ms": 109.12,
+        "p95_ms": 176.78,
+        "p99_ms": 315.46,
+        "mean_ms": 117.98
+      },
+      "/api/dashboard": {
+        "count": 143,
+        "p50_ms": 147.15,
+        "p95_ms": 289.45,
+        "p99_ms": 446.13,
+        "mean_ms": 160.91
+      },
+      "/api/call-plan": {
+        "count": 143,
+        "p50_ms": 122.69,
+        "p95_ms": 216.11,
+        "p99_ms": 321.37,
+        "mean_ms": 135.93
+      },
+      "/api/retailers?q=Chennai": {
+        "count": 143,
+        "p50_ms": 122.51,
+        "p95_ms": 205.15,
+        "p99_ms": 314.71,
+        "mean_ms": 132.98
+      },
+      "/api/data-quality": {
+        "count": 143,
+        "p50_ms": 111.36,
+        "p95_ms": 175.81,
+        "p99_ms": 308.58,
+        "mean_ms": 118.98
+      },
+      "/api/retailers/R002/context": {
+        "count": 143,
+        "p50_ms": 123.36,
+        "p95_ms": 191.14,
+        "p99_ms": 343.63,
+        "mean_ms": 131.78
+      },
+      "/api/scenarios": {
+        "count": 142,
+        "p50_ms": 109.21,
+        "p95_ms": 163.65,
+        "p99_ms": 375.64,
+        "mean_ms": 117.5
+      }
+    },
+    "wall_time_seconds": 2.908,
+    "throughput_requests_per_second": 343.87,
+    "errors": 0,
+    "first_errors": []
+  },
+  "end_to_end_demo_order_flow": {
+    "count": 100,
+    "p50_ms": 663.22,
+    "p95_ms": 960.43,
+    "p99_ms": 1063.75,
+    "mean_ms": 666.27,
+    "wall_time_seconds": 1.613,
+    "throughput_orders_per_second": 61.99,
+    "errors": 0,
+    "first_errors": [],
+    "persisted_demo_orders": 100
+  },
+  "correctness": {
+    "expected_orders": 100,
+    "all_orders_persisted": true,
+    "all_requests_successful": true
+  }
+}

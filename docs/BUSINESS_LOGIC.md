@@ -2,48 +2,74 @@
 
 ## 1. Who to call and when
 
-The prototype builds a schedule-aware queue; it never dials. A retailer is eligible only when the source `Do_Not_Call_Flag` is not set and no runtime DNC request has been recorded. The candidate call is shown as in-window only when the local India time falls inside `Preferred_Calling_Window`. A request to stop calls immediately blocks subsequent sessions.
+The queue is a planning aid and the Call Studio is a simulation. The prototype does not dial. Source and run-time DNC both block call creation. The queue separately reports whether the retailer is inside the preferred calling window in `Asia/Kolkata`; `eligible_for_demo_call` means only “not DNC-blocked”, not permission to place a production call.
 
-Within eligible candidates, the demo priority score is:
+The transparent demo priority score is:
 
-`10 × count(due purchase-history SKU lines) + floor(Estimated_Monthly_Sales_INR / 10,000)`
+`12 × stock-feasible due SKU lines + floor(Estimated_Monthly_Sales_INR / 10,000)`
 
-This is a transparent queue-ranking heuristic, not a validated propensity-to-buy model. A production scheduler should add contact attempts, answer rates, prior outcomes, fatigue caps, local consent/quiet hours, distributor operating hours and territory workload balancing.
+Rows are ordered by DNC status, preferred window open first, stock-feasible due-line count, priority score and retailer ID. The score is an explainable queue heuristic—not a conversion propensity model. A production scheduler must also include consent/legal basis, quiet hours, contact-attempt caps, recent outcomes, salesperson ownership, distributor working hours, campaign rules and fatigue/opt-out policy.
 
-## 2. What to recommend
+## 2. What is due, what is orderable
 
-For each historical retailer/SKU line, compare days since the last order with the retailer's preference-based purchase cycle. A line is due at 80% of the stated cycle. Rank due lines by time since last purchase, then distributor billing price; recommend only items with positive stock in the retailer's mapped distributor. The first recommendation is limited to the in-stock item with the strongest due/recency signal. A small recommendation list is also returned to the supervisor view.
+A retailer/SKU purchase line is marked due when:
 
-The agent verifies retailer identity before the call session exposes personalised purchase history. The product catalogue is the source of truth for SKU name, pack size and prices. It checks the mapped distributor—not the highest stock anywhere in the network.
+`Days_Since_Last_Order >= 0.8 × Purchase_Frequency_Days`
 
-## 3. How much to recommend
+This 80% cadence threshold is an explicit prioritisation assumption. It does not infer shelf inventory; the dataset has no retailer on-hand stock or sell-through.
 
-The illustrative starting quantity is:
+A due line is **stock-feasible** only when the retailer's mapped distributor has `Available_Stock_Units >= MOQ_Units` for that SKU. For the supplied data:
+
+- 806 of 1,000 purchase lines are due (80.6%).
+- 740 of those due lines meet the mapped-distributor stock/MOQ test.
+- 66 due lines are currently not orderable from that snapshot.
+
+The two counts must not be conflated. Replenishment urgency does not guarantee supply.
+
+## 3. Recommendation ranking
+
+For each retailer/SKU history row, the prototype computes an explainable score:
+
+- 45% cadence urgency: due-ratio signal above the 0.8 threshold, scaled and clipped;
+- 20% preferred-brand match;
+- 15% stability between the last and previous order quantities;
+- 20% mapped-distributor stock coverage relative to estimated one-cycle demand.
+
+Only due rows with stock at or above MOQ enter the recommendation set. The top six are available to the context panel; the first suitable item can be raised after identity verification. The score is a transparent heuristic and has no learned labels or demonstrated uplift. A controlled pilot should test whether its ranking improves accepted orders, assortment or contribution versus simple baselines.
+
+## 4. How much to recommend
+
+The base demand proxy is:
 
 `round(Average_Monthly_Quantity_Units × Purchase_Frequency_Days / 30)`
 
-The result is floored at one unit and capped at `Available_Stock_Units` for the mapped distributor. This approximates one purchase cycle from average monthly demand. It is a suggestion only: the retailer must state/accept the quantity. Stock is rechecked before line addition in the prototype. Production must reserve against transactional live inventory and account for pack multiples, MOQ, credit, route capacity and open orders.
+The suggested units are:
 
-Quantity language is normalised to whole sellable pieces/packs, including supported numeric and number-word expressions. Ambiguous speech triggers clarification. A box/carton is not converted to pieces because no units-per-box relationship exists in the supplied source. For Saffola Gold, the README explicitly states that one unit is a 1-litre pack.
+`min(Available_Stock_Units, max(base demand proxy, MOQ_Units))`
 
-## 4. Cross-sell and upsell
+A suggestion is surfaced only when stock is at least MOQ. The retailer controls the final quantity; the agent asks rather than auto-adding. This estimates one normal purchase cycle from the supplied history, not a forecast of current shelf stock. Production should incorporate open orders, retailer on-hand, route schedules, pack multiples, credit, expiry and live available-to-promise stock.
 
-One preference-mapped cross-sell is suggested only after the retailer has engaged with an initial item. The mapping uses the `Cross_Sell_Opportunity` field and the retailer's product history. Distributor availability is checked first. The suggestion is non-pushy: it is never inserted into the basket automatically; acceptance and a separately stated quantity are required. The current prototype does not use discounting or invent promotion bundles.
+Quantity parsing accepts supported number words and explicit units. Pack-size numerals such as `500 ml` are not treated as order quantities. A box/carton request remains unresolved because the source has no units-per-box conversion; the agent asks for sellable units/packs. Saffola Gold is explicitly represented as one-litre packs, so 10 litres = 10 units per the source README.
 
-## 5. Price and inventory controls
+## 5. Cross-sell and upsell
 
-- Order value uses `Distributor_Billing_Price_INR`; MRP is displayed as reference only.
-- An out-of-stock item cannot be added; an in-stock alternative may be offered.
-- A request greater than the mapped distributor snapshot is held for a quantity choice. The application never silently truncates the line.
-- If the retailer accepts the available quantity, it adds exactly that quantity; a new quantity can also be stated.
-- Inventory freshness is displayed. The provided snapshot is dated 2026-11-20; a production flow must apply a freshness SLA and revalidate at final submission.
+One preference-mapped cross-sell may be suggested after the first valid basket line. The candidate comes from `Cross_Sell_Opportunity` and purchase history, and it is checked against the retailer's mapped distributor and MOQ. The suggestion is never added automatically: the retailer must accept and state the quantity. No invented promotions, discounts or bundles are offered.
 
-## 6. Confirmation, callback and escalation
+## 6. Price, stock and order controls
 
-No order is persisted from an unreviewed draft. The application requires a separate review action, reads back every SKU/pack/quantity and estimated billing value, and only then accepts an affirmative response. A quantity amendment changes the existing line rather than incrementing it. Demo order rows have status `DEMO_CAPTURED` and confirmation status `EXPLICIT_RETAILER_CONFIRMATION`.
+- `Distributor_Billing_Price_INR` drives order-value arithmetic. MRP is reference information only.
+- Inventory is always resolved using the distributor mapping in `Retailer_Master`, not the most stocked distributor in the network.
+- Quantity greater than mapped snapshot stock is held for a new quantity decision; the agent does not silently truncate it.
+- MOQ is validated at addition and again before final confirmation.
+- Stock is re-read from the current in-process dataset before demo persistence. It is still a synthetic snapshot, not a live ERP call or a reservation.
+- Every call and order exposes snapshot date/age. The prototype freshness SLA is 3 days. The supplied 2026-11-20 snapshot is 8 days old on 2026-11-28; demo capture can proceed with that provenance visible, but live order acceptance must be blocked until stock is refreshed and reserved by the OMS.
 
-Busy/refusal-to-order plus callback request creates a callback task and closes the current call. Complaint about a prior delivery and request for a human sales representative create separate escalation records. DNC requests stop the current call and block future calls. Discount requests are refused unless an approved promotion source is integrated. Competitor promotion comments are saved as insights without creating an order.
+## 7. Read-back, callback and escalation
 
-## 7. Human-in-the-loop boundaries
+Order review reads back every SKU, pack, quantity and estimated billing total, plus the snapshot date/age and absence of a live reservation. A separate explicit affirmative response is required after that read-back. A quantity revision invalidates the earlier confirmation state. A per-call lock and atomic persistence path prevent concurrent confirmation requests from creating duplicate demo orders.
 
-The agent should escalate uncertain identity, low-confidence speech, SKU ambiguity that remains unresolved, repeated quantity ambiguity, prior-order complaint, pricing/credit exceptions, unavailable delivery commitments, special discount requests and explicit human requests. The current prototype implements wrong-person stop, low-confidence repetition, SKU/quantity clarification, complaint, callback and human escalation. Production policies should include configurable confidence thresholds and an audited exception queue.
+Busy/callback requests create a callback task and close the current call. Prior-order complaints and explicit human requests create escalations and disable automated selling on that call. DNC stops the current call and blocks future sessions. Discount requests are refused absent an approved promotion source. Competitor promotion comments are recorded as insights without inventing a price match.
+
+## 8. Model and human-in-the-loop boundaries
+
+The optional pretrained multilingual parser is invoked only for otherwise unclassified utterances; deterministic markers and pending order-state slots are handled without model generation. It emits typed intent/slot candidates, never consent or commercial facts. Low confidence, invalid SKU tuples, ambiguous pack sizes, missing quantities and model failures return to clarification/fallback. Human escalation is required for complaints, explicit handoff, unresolved identity, repeated ASR ambiguity, pricing/credit exceptions or unsupported requests.

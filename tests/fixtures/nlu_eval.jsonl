@@ -1,0 +1,121 @@
+{"utterance": "Please add 6 Parachute 500 ml pieces to my order", "language": "English", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "I need 2 boxes of Saffola Gold 1 litre", "language": "English", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Do you have Livon serum 100 ml in stock?", "language": "English", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "What is the distributor price for Saffola Gold 1 litre?", "language": "English", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "Please call me tomorrow morning", "language": "English", "intent": "callback"}
+{"utterance": "My previous order was delivered incorrectly", "language": "English", "intent": "complaint"}
+{"utterance": "Connect me to a human sales representative", "language": "English", "intent": "human_handoff"}
+{"utterance": "Can you give an extra discount?", "language": "English", "intent": "discount"}
+{"utterance": "I do not want to order today", "language": "English", "intent": "decline"}
+{"utterance": "A competitor is offering a better scheme", "language": "English", "intent": "competitor_insight"}
+{"utterance": "The weather is very hot today", "language": "English", "intent": "unknown"}
+{"utterance": "Parachute 500 ml ke 6 piece de dijiye", "language": "Hindi", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre ke 2 box bhejiye", "language": "Hindi", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock mein hai kya?", "language": "Hindi", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre ka distributor rate kya hai?", "language": "Hindi", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "Kal subah mujhe dobara call karna", "language": "Hindi", "intent": "callback"}
+{"utterance": "Pichhla order galat deliver hua tha", "language": "Hindi", "intent": "complaint"}
+{"utterance": "Mujhe human sales representative se baat karni hai", "language": "Hindi", "intent": "human_handoff"}
+{"utterance": "Kuch extra discount milega kya?", "language": "Hindi", "intent": "discount"}
+{"utterance": "Aaj mujhe order nahi chahiye", "language": "Hindi", "intent": "decline"}
+{"utterance": "Dusra brand is hafte behtar scheme de raha hai", "language": "Hindi", "intent": "competitor_insight"}
+{"utterance": "Aaj mausam bahut garam hai", "language": "Hindi", "intent": "unknown"}
+{"utterance": "எனக்கு Parachute 500 ml ஆறு pieces வேண்டும்", "language": "Tamil", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre இரண்டு boxes வேண்டும்", "language": "Tamil", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock இருக்கிறதா?", "language": "Tamil", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor விலை என்ன?", "language": "Tamil", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "நாளை காலை மீண்டும் அழைக்கவும்", "language": "Tamil", "intent": "callback"}
+{"utterance": "கடந்த order தவறாக வந்தது", "language": "Tamil", "intent": "complaint"}
+{"utterance": "ஒரு human sales representative உடன் பேச வேண்டும்", "language": "Tamil", "intent": "human_handoff"}
+{"utterance": "கூடுதல் discount தர முடியுமா?", "language": "Tamil", "intent": "discount"}
+{"utterance": "இன்று order வேண்டாம்", "language": "Tamil", "intent": "decline"}
+{"utterance": "மற்ற brand இந்த வாரம் நல்ல scheme தருகிறது", "language": "Tamil", "intent": "competitor_insight"}
+{"utterance": "இன்று வானிலை மிகவும் சூடாக உள்ளது", "language": "Tamil", "intent": "unknown"}
+{"utterance": "મને Parachute 500 ml ના 6 પીસ આપો", "language": "Gujarati", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre ના 2 બોક્સ આપો", "language": "Gujarati", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml નો સ્ટોક છે?", "language": "Gujarati", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre નો distributor ભાવ કેટલો છે?", "language": "Gujarati", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "મને કાલે સવારે ફરી ફોન કરજો", "language": "Gujarati", "intent": "callback"}
+{"utterance": "મારો પાછલો ઓર્ડર ખોટો પહોંચ્યો હતો", "language": "Gujarati", "intent": "complaint"}
+{"utterance": "મારે human sales representative સાથે વાત કરવી છે", "language": "Gujarati", "intent": "human_handoff"}
+{"utterance": "વધારાનું discount મળશે?", "language": "Gujarati", "intent": "discount"}
+{"utterance": "આજે મારે ઓર્ડર નથી આપવો", "language": "Gujarati", "intent": "decline"}
+{"utterance": "બીજી brand આ અઠવાડિયે સારી scheme આપે છે", "language": "Gujarati", "intent": "competitor_insight"}
+{"utterance": "આજે હવામાન ઘણું ગરમ છે", "language": "Gujarati", "intent": "unknown"}
+{"utterance": "मला Parachute 500 ml चे 6 पीस द्या", "language": "Marathi", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre चे 2 बॉक्स द्या", "language": "Marathi", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml स्टॉकमध्ये आहे का?", "language": "Marathi", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre चा distributor दर किती आहे?", "language": "Marathi", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "मला उद्या सकाळी पुन्हा फोन करा", "language": "Marathi", "intent": "callback"}
+{"utterance": "माझी मागची ऑर्डर चुकीची आली होती", "language": "Marathi", "intent": "complaint"}
+{"utterance": "मला human sales representative शी बोलायचे आहे", "language": "Marathi", "intent": "human_handoff"}
+{"utterance": "अजून discount मिळेल का?", "language": "Marathi", "intent": "discount"}
+{"utterance": "आज मला ऑर्डर नको आहे", "language": "Marathi", "intent": "decline"}
+{"utterance": "दुसरी brand या आठवड्यात चांगली scheme देत आहे", "language": "Marathi", "intent": "competitor_insight"}
+{"utterance": "आज हवामान खूप गरम आहे", "language": "Marathi", "intent": "unknown"}
+{"utterance": "నాకు Parachute 500 ml ఆరు pieces కావాలి", "language": "Telugu", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre రెండు boxes కావాలి", "language": "Telugu", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock ఉందా?", "language": "Telugu", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor ధర ఎంత?", "language": "Telugu", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "రేపు ఉదయం మళ్లీ కాల్ చేయండి", "language": "Telugu", "intent": "callback"}
+{"utterance": "నా గత order తప్పుగా వచ్చింది", "language": "Telugu", "intent": "complaint"}
+{"utterance": "నాకు human sales representative తో మాట్లాడాలి", "language": "Telugu", "intent": "human_handoff"}
+{"utterance": "అదనపు discount ఇస్తారా?", "language": "Telugu", "intent": "discount"}
+{"utterance": "ఈరోజు నాకు order వద్దు", "language": "Telugu", "intent": "decline"}
+{"utterance": "మరో brand ఈ వారం మంచి scheme ఇస్తోంది", "language": "Telugu", "intent": "competitor_insight"}
+{"utterance": "ఈరోజు వాతావరణం చాలా వేడిగా ఉంది", "language": "Telugu", "intent": "unknown"}
+{"utterance": "ನನಗೆ Parachute 500 ml ಆರು pieces ಬೇಕು", "language": "Kannada", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre ಎರಡು boxes ಬೇಕು", "language": "Kannada", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock ಇದೆಯೇ?", "language": "Kannada", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor ಬೆಲೆ ಎಷ್ಟು?", "language": "Kannada", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಮತ್ತೆ ಕರೆ ಮಾಡಿ", "language": "Kannada", "intent": "callback"}
+{"utterance": "ನನ್ನ ಹಿಂದಿನ order ತಪ್ಪಾಗಿ ಬಂದಿದೆ", "language": "Kannada", "intent": "complaint"}
+{"utterance": "ನಾನು human sales representative ಜೊತೆ ಮಾತನಾಡಬೇಕು", "language": "Kannada", "intent": "human_handoff"}
+{"utterance": "ಹೆಚ್ಚುವರಿ discount ಕೊಡುತ್ತೀರಾ?", "language": "Kannada", "intent": "discount"}
+{"utterance": "ಇಂದು ನನಗೆ order ಬೇಡ", "language": "Kannada", "intent": "decline"}
+{"utterance": "ಬೇರೆ brand ಈ ವಾರ ಉತ್ತಮ scheme ನೀಡುತ್ತಿದೆ", "language": "Kannada", "intent": "competitor_insight"}
+{"utterance": "ಇಂದು ಹವಾಮಾನ ತುಂಬಾ ಬಿಸಿಯಾಗಿದೆ", "language": "Kannada", "intent": "unknown"}
+{"utterance": "എനിക്ക് Parachute 500 ml ആറ് pieces വേണം", "language": "Malayalam", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre രണ്ട് boxes വേണം", "language": "Malayalam", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock ഉണ്ടോ?", "language": "Malayalam", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor വില എത്ര?", "language": "Malayalam", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "നാളെ രാവിലെ വീണ്ടും വിളിക്കൂ", "language": "Malayalam", "intent": "callback"}
+{"utterance": "എന്റെ കഴിഞ്ഞ order തെറ്റായി എത്തി", "language": "Malayalam", "intent": "complaint"}
+{"utterance": "എനിക്ക് human sales representative നോട് സംസാരിക്കണം", "language": "Malayalam", "intent": "human_handoff"}
+{"utterance": "കൂടുതൽ discount തരാമോ?", "language": "Malayalam", "intent": "discount"}
+{"utterance": "ഇന്ന് എനിക്ക് order വേണ്ട", "language": "Malayalam", "intent": "decline"}
+{"utterance": "മറ്റൊരു brand ഈ ആഴ്ച നല്ല scheme നൽകുന്നു", "language": "Malayalam", "intent": "competitor_insight"}
+{"utterance": "ഇന്ന് കാലാവസ്ഥ വളരെ ചൂടാണ്", "language": "Malayalam", "intent": "unknown"}
+{"utterance": "আমাকে Parachute 500 ml ছয় পিস দিন", "language": "Bengali", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre এর দুই box দিন", "language": "Bengali", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock আছে কি?", "language": "Bengali", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor দাম কত?", "language": "Bengali", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "আগামীকাল সকালে আবার ফোন করুন", "language": "Bengali", "intent": "callback"}
+{"utterance": "আমার আগের order ভুলভাবে এসেছে", "language": "Bengali", "intent": "complaint"}
+{"utterance": "আমি human sales representative এর সঙ্গে কথা বলতে চাই", "language": "Bengali", "intent": "human_handoff"}
+{"utterance": "আরও discount দিতে পারবেন?", "language": "Bengali", "intent": "discount"}
+{"utterance": "আজ আমার order লাগবে না", "language": "Bengali", "intent": "decline"}
+{"utterance": "অন্য brand এই সপ্তাহে ভালো scheme দিচ্ছে", "language": "Bengali", "intent": "competitor_insight"}
+{"utterance": "আজ আবহাওয়া খুব গরম", "language": "Bengali", "intent": "unknown"}
+{"utterance": "ମୋତେ Parachute 500 ml ର ୬ ପିସ୍ ଦିଅନ୍ତୁ", "language": "Odia", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre ର ୨ ବକ୍ସ ଦିଅନ୍ତୁ", "language": "Odia", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml ଷ୍ଟକ୍ ଅଛି କି?", "language": "Odia", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre ର distributor ଦାମ କେତେ?", "language": "Odia", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "ଆସନ୍ତାକାଲି ସକାଳେ ପୁଣି ଫୋନ୍ କରନ୍ତୁ", "language": "Odia", "intent": "callback"}
+{"utterance": "ମୋର ପୂର୍ବ order ଭୁଲ ଭାବେ ଆସିଥିଲା", "language": "Odia", "intent": "complaint"}
+{"utterance": "ମୁଁ human sales representative ସହ କଥା ହେବାକୁ ଚାହେଁ", "language": "Odia", "intent": "human_handoff"}
+{"utterance": "ଅଧିକ discount ମିଳିବ କି?", "language": "Odia", "intent": "discount"}
+{"utterance": "ଆଜି ମୋତେ order ଦରକାର ନାହିଁ", "language": "Odia", "intent": "decline"}
+{"utterance": "ଅନ୍ୟ brand ଏହି ସପ୍ତାହରେ ଭଲ scheme ଦେଉଛି", "language": "Odia", "intent": "competitor_insight"}
+{"utterance": "ଆଜି ପାଗ ବହୁତ ଗରମ", "language": "Odia", "intent": "unknown"}
+{"utterance": "মোক Parachute 500 ml ৰ ৬ টা পিচ লাগে", "language": "Assamese", "intent": "order", "sku_id": "P001", "quantity": 6, "quantity_unit": "sellable_units"}
+{"utterance": "Saffola Gold 1 litre ৰ ২ টা box লাগে", "language": "Assamese", "intent": "order", "sku_id": "P006", "quantity": 2, "quantity_unit": "boxes"}
+{"utterance": "Livon serum 100 ml stock আছে নেকি?", "language": "Assamese", "intent": "stock_query", "sku_id": "P012"}
+{"utterance": "Saffola Gold 1 litre distributor দাম কিমান?", "language": "Assamese", "intent": "price_query", "sku_id": "P006"}
+{"utterance": "কাইলৈ ৰাতিপুৱা আকৌ ফোন কৰিব", "language": "Assamese", "intent": "callback"}
+{"utterance": "মোৰ আগৰ order ভুলকৈ আহিছিল", "language": "Assamese", "intent": "complaint"}
+{"utterance": "মই human sales representative ৰ সৈতে কথা পাতিব বিচাৰোঁ", "language": "Assamese", "intent": "human_handoff"}
+{"utterance": "অতিৰিক্ত discount দিব পাৰিবনে?", "language": "Assamese", "intent": "discount"}
+{"utterance": "আজি মোক order নালাগে", "language": "Assamese", "intent": "decline"}
+{"utterance": "আন brand এ এই সপ্তাহত ভাল scheme দিছে", "language": "Assamese", "intent": "competitor_insight"}
+{"utterance": "আজি বতৰ অতি গৰম", "language": "Assamese", "intent": "unknown"}

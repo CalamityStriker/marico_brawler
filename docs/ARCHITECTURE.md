@@ -5,36 +5,38 @@
 ```mermaid
 flowchart LR
   R[Retailer / call role-play] --> UI[Call Studio web app]
-  UI --> STT[Browser speech recognition\nwhen supported]
-  STT --> API[FastAPI conversation API]
-  UI -->|typed transcript / TTS| API
-  API --> POL[Deterministic policy + dialogue state]
-  POL --> DATA[Validated CSV data layer]
+  UI --> STT[Browser speech recognition when supported]
+  UI -->|typed transcript| API[FastAPI conversation API]
+  STT --> API
+  API --> STATE[Bounded dialogue state + per-call lock]
+  STATE --> RULES[Deterministic sales policy]
+  RULES --> DATA[Validated CSV data + stock index]
   DATA --> RM[Retailer + preferences]
   DATA --> PH[Purchase history]
-  DATA --> PM[Product catalogue]
-  DATA --> DI[Mapped distributor inventory]
-  POL --> DB[(SQLite demo records)]
-  POL -->|optional wording only| LLM[OpenAI-compatible\nLLM endpoint / A100]
+  DATA --> PM[SKU catalogue + MOQ + billing price]
+  DATA --> DI[Mapped distributor snapshot]
+  RULES --> STORE[(SQLite demo records)]
+  RULES --> NLU[Optional Qwen3-8B NLU/translation]
+  NLU -->|typed candidates / translated policy text only| RULES
   API --> UI
-  UI --> TTS[Browser speech synthesis\nwhen supported]
-  DB --> OPS[Orders / callbacks / escalations / insights]
+  UI --> TTS[Browser speech synthesis when supported]
+  STORE --> OPS[Demo orders / callbacks / escalations / insights]
 ```
 
-## Components
+## Components and honest prototype boundaries
 
-| Layer | Prototype implementation | Production direction |
+| Layer | Implemented now | Production direction |
 |---|---|---|
-| Voice interface | Responsive browser Call Studio; microphone and speaker via browser Web Speech APIs; typed fallback | Approved outbound dialler/SIP or CPaaS, call recording notice, interruption/barge-in and DTMF fallback |
-| Speech-to-text | Browser `SpeechRecognition` when available | Streaming multilingual ASR with confidence, diarisation and noisy-line adaptation |
-| Text-to-speech | Browser `speechSynthesis` | Low-latency natural Indian-language TTS, voice consistency and pronunciation lexicon |
-| Language adaptation | Explicit language selection, script detection, Hindi/English phrasebook | Language ID + code-switch-aware ASR/LLM/TTS, evaluated per regional accent |
-| Conversation logic | FastAPI + explicit session state machine | Versioned workflow engine, policy service, idempotent event stream and human handoff |
-| Business decisions | Deterministic Python policy: SKU, quantity, billing price, stock, confirmation | Same policy boundary with tested rule service; LLM cannot override commercial controls |
-| Recommendation | Purchase cycle, history and preference mapping | Calibrated next-best-action ranking with experimentation and causal uplift evaluation |
-| Data | Six validated synthetic CSVs | Governed retailer/product/distributor/price/stock APIs and data contracts |
-| Order persistence | SQLite demo store | Distributor OMS adapter, transactional stock reservation, idempotency key and order status callback |
-| AI wording | Optional OpenAI-compatible endpoint; translation only | Hosted model endpoint with A100/GPU autoscaling, guardrails, tracing and fallback templates |
+| Voice interface | Browser microphone/speaker via Web Speech APIs where supported; typed text fallback | Approved outbound telephony/SIP/CPaaS, recording disclosure, barge-in and DTMF fallback |
+| ASR | Browser `SpeechRecognition`; confidence is passed to policy, missing confidence defaults conservatively | Streaming regional ASR with Indian accents, code-switching, noise and interruption evaluation |
+| TTS | Browser `speechSynthesis` | Neural Indian-language TTS with pronunciation lexicon, latency and voice QA |
+| Language selection | Explicit language picker + Indic-script/code-switch detection; local Hindi/English phrasebook | Language ID integrated with ASR/TTS, human-reviewed translations by region |
+| Dialogue orchestration | FastAPI state machine, per-call locks, 80-message transcript cap, 30-minute active idle expiry and 5-minute closed-session retention | Durable event-driven workflow, shared session store, replay/idempotency and transfer to human CRM |
+| Commercial policy | Deterministic Python code for identity, DNC, SKU, MOQ, quantity, price, stock, review and confirmation | Same versioned policy boundary with live data APIs, audited overrides and transactional safeguards |
+| NLU | Optional pretrained Qwen3-8B intent/slot candidate parsing for otherwise unclassified text; strict catalogue tuple validation | Separately batched inference service with deadlines, model routing and per-market quality gates |
+| Recommendation | Explainable cadence/brand/history/stock score and one contextual cross-sell | Calibrated recommender validated by retailer-level controlled experiments and incremental contribution |
+| Data | Six validated synthetic CSV tables and indexed distributor/SKU lookup | Governed retailer, catalogue, price, inventory, promotion and consent APIs |
+| Order persistence | SQLite `DEMO_CAPTURED` records; no external submission | OMS API with idempotency key, live ATP recheck, inventory reservation, acknowledgement and reconciliation |
 
 ## Conversation request sequence
 
@@ -43,45 +45,42 @@ sequenceDiagram
   participant Retailer
   participant UI as Call Studio
   participant API as FastAPI
-  participant Policy as Sales Policy
-  participant Data as Dataset / Inventory
+  participant Policy as Deterministic Policy
+  participant NLU as Optional Qwen3
+  participant Data as Data + Inventory
   participant Store as Demo Store
-  Retailer->>UI: Answer simulated outbound call
-  UI->>API: Start session for retailer ID
-  API->>Policy: Apply DNC + preferred language
-  Policy-->>UI: Identity-verification greeting
-  Retailer->>UI: Confirm identity
+  Retailer->>UI: Answer simulated call
+  UI->>API: Start retailer session
+  API->>Policy: DNC + identity greeting
+  Retailer->>UI: Verify identity
   UI->>API: Transcript + ASR confidence
-  API->>Policy: Verify, then load retailer context
-  Policy->>Data: History + preferences + mapped distributor stock
-  Data-->>Policy: Ranked in-stock suggestions
-  Policy-->>UI: Personalised suggestion / question
-  Retailer->>UI: SKU, pack, quantity or query
-  UI->>API: Message
-  API->>Policy: Parse and validate intent
-  Policy->>Data: Resolve SKU, price and distributor stock
-  Data-->>Policy: Validated commercial facts
-  Policy-->>UI: Draft line / clarification / exception
+  API->>Policy: Identity gate
+  Policy->>Data: Purchase context + mapped distributor stock
+  Data-->>Policy: Due/orderable recommendations
+  Retailer->>UI: SKU / pack / quantity / query
+  Policy->>NLU: Only if no deterministic rule matched
+  NLU-->>Policy: Typed intent/slot candidates (not commercial truth)
+  Policy->>Data: Exact SKU, MOQ, stock and billing price validation
+  Data-->>Policy: Validated synthetic commercial facts
+  Policy-->>UI: Draft / clarification / exception
   Retailer->>UI: Request review
-  UI->>API: Explicit review action
-  API->>Policy: Build read-back summary
-  Policy-->>UI: SKU, pack, quantity, billing total
-  Retailer->>UI: Explicit confirmation
-  UI->>API: Confirm reviewed draft
-  API->>Store: Persist structured DEMO_CAPTURED order
-  Store-->>UI: Demo order ID + status
+  UI->>API: Explicit review
+  API->>Policy: Read-back SKU, pack, quantity, price and stock provenance
+  Policy-->>UI: Demo order confirmation question
+  Retailer->>UI: Explicit yes after review
+  UI->>API: Confirm
+  API->>Store: Persist one DEMO_CAPTURED order
+  Store-->>UI: Demo order ID
 ```
 
-## API and event model
+## Model and data boundary
 
-The public prototype routes are listed in [API_REFERENCE.md](API_REFERENCE.md). Sessions are held in process memory, while confirmed orders, callbacks, escalations, insights and DNC overrides use SQLite. Production should externalise session/event state (for example, Redis + a durable message bus) so a call can survive worker replacement and transfer between AI and human agent.
+Qwen3-8B is optional and disabled unless configured. The evaluator uses a fixed 121-example synthetic multilingual text holdout; a separate translation check tests preservation of locked SKU/pack/quantity/currency tokens. The model is not fine-tuned because the challenge provides no representative audio, human transcripts or sufficiently large independent utterance labels. The deterministic engine remains authoritative even when the model is enabled. A separate model selection/training decision and A100 test design is documented in [MODEL_SELECTION_AND_TRAINING.md](MODEL_SELECTION_AND_TRAINING.md).
 
-The order record includes a generated order ID, retailer/distributor IDs, SKU, sellable quantity, billing price and line total, estimated order total, timestamp, `DEMO_CAPTURED` status and explicit-confirmation marker. It is not sent to a distributor.
+## API, state and reliability
 
-## Model boundary
+Routes are listed in [API_REFERENCE.md](API_REFERENCE.md). Session state remains in process memory, bounded by TTL and transcript retention. SQLite stores confirmed demo orders, callbacks, escalations, insights and DNC overrides. A single-process per-call lock prevents concurrent state mutation and duplicate demo confirmation; production needs shared state, durable events, multi-worker idempotency and transactional persistence.
 
-The LLM is optional and may only translate/realise policy-approved wording. It does not select the SKU, compute quantities, quote pricing, check stock, authorise discounts, decide whether an order is confirmed or suppress an escalation. These decisions stay in deterministic code, are covered by tests, and can fall back to fixed templates when the model is unavailable. This is important for both latency and commercial correctness.
+## Security and limitations
 
-## Security and reliability controls
-
-The demo checks identity before personal purchase context is included in the call response, respects DNC, logs structured exceptions, and does not expose live credentials. The prototype is not yet a production security boundary: it has no user authentication, RBAC, PII encryption/key management, telephony consent service, secrets vault, distributed rate limit, or audit retention controls. Those are mandatory production work, not implied by this architecture.
+The demo checks identity before exposing personal purchase context, blocks DNC, logs structured exceptions and never places calls. It is not a production security boundary: authentication/RBAC, encryption/key management, secrets vault, consent service, rate limits, privacy/legal approval, recording policy, regional data residency and audited retention are not yet implemented. Do not expose it to real retailer PII or real contact identifiers.
