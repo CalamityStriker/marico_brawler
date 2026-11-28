@@ -1,32 +1,34 @@
 # A100 runner and pretrained-model validation
 
-The repository's self-hosted Actions runner is named and labelled `marico`.
+## Confirmed device and runtime
 
-## Confirmed hardware
-
-A prior successful allocation reported:
+The current second-pass A100 workflow confirmed:
 
 - GPU: NVIDIA A100-SXM4-40GB
-- VRAM: 40,960 MiB
-- Driver: 550.90.07
-- Runner name: `marico`
+- PyTorch: 2.6.0+cu124
+- CUDA runtime: 12.4
+- Transformers: 4.51.3
+- BF16 supported: true
+- Reported available device memory: 39.38 GiB
 
-Hardware visibility and the full application suite have previously passed on this runner. The current workflow extends that check to a CUDA-backed pretrained-model evaluation.
+## Second-pass application and benchmark results
 
-## Current A100 workload
+- The hosted CPU job passed the full acceptance suite.
+- The A100 job passed the application, adversarial, scenario and full stock-matrix suite.
+- The seeded 500,000-attempt occupancy simulation completed. It models 2,505 maximum observed concurrent channels and 4,465 analytic channels at 70% target utilisation, assuming a 150-second mean occupancy; this is not a carrier test.
+- The A100-hosted loopback benchmark completed 1,000 mixed reads at 166.34 requests/sec with zero errors, and 100 demo order flows at 19.21 flows/sec with zero errors; all 100 demo orders persisted. Latencies were higher than the local benchmark and are reported separately in the benchmark JSON. These measurements are for a single-process harness, not production telephony or clustered API throughput.
 
-1. Set up Python 3.11 and install the application requirements.
-2. Install `requirements-gpu.txt` (PyTorch 2.6.0+cu124, Transformers 4.51.3, Accelerate 1.6.0).
-3. Assert CUDA is visible, the selected device is an A100 and BF16 capability is reported.
-4. Run the full application/adversarial/scenario suite.
-5. Re-run the fixed 500,000-attempt occupancy simulation and 1,000-read/100-order local benchmark on the runner.
-6. Load `Qwen/Qwen3-8B` on CUDA and evaluate 121 fixed synthetic examples, plus nine protected-slot translation checks. The evaluator emits per-language quality, intent/slot accuracy, latency, token throughput, peak GPU memory and confidence-reliability diagnostics. It exits nonzero if the predeclared thresholds are not met.
-7. Upload test, benchmark, scale and NLU JSON reports as an Actions artifact.
+## Qwen3-8B evaluation attempts
 
-Run by pushing a commit message containing `A100` or by manual workflow dispatch. See `.github/workflows/ci.yml` and [MODEL_SELECTION_AND_TRAINING.md](MODEL_SELECTION_AND_TRAINING.md).
+- Run `46165333615` installed the pretrained model dependencies and verified the A100, but the evaluator failed because direct script invocation could not import the application package. The project-root import path was fixed.
+- Run `46165876470` loaded the Qwen/Qwen3-8B checkpoint on the A100 and reached the model warm-up call. It then exposed a parser defect: `LocalIntentParser._parse_json` was missing its `@staticmethod` decorator, causing an instance-call TypeError. The failure was in application parser code, not a CUDA or checkpoint-load error.
+- The parser method has now been fixed, and a regression test verifies instance invocation on both valid JSON and non-JSON output. The local test suite now has 115 passing tests.
+- A fresh A100 evaluation is being run against the corrected revision. Do not claim model accuracy, per-language quality, translation success or inference throughput until its JSON report is produced and reviewed.
 
-## Interpretation
+## Evaluation and training policy
 
-The A100 is justified here for **pretrained multilingual inference evaluation**, not for training on the challenge data. The synthetic pack provides no real call audio and too few independently labelled utterances for credible custom fine-tuning. The model may propose intents/slots and translate policy-approved text only. It cannot authorise commercial facts or submit orders. The in-process lock is only a safe prototype mechanism; production should use a separately batched inference service and test its queue/latency/cost limits.
+The evaluation uses a fixed, synthetic 121-example multilingual holdout (11 languages × 11 classes) plus nine protected-slot translation cases. The model is advisory only: deterministic commercial validation remains authoritative. Custom fine-tuning is not justified by the supplied data because it includes no real call audio and lacks an adequately sized independently labelled utterance corpus; training on the small synthetic dialogue set would risk overfitting.
 
-Do not interpret GPU visibility or test-suite success as speech quality, native fluency, model accuracy, or 500k-call capacity. Those must be read from their own benchmark artefacts and validated with native-speaker and field data.
+## Operational boundary
+
+The browser demo does not place carrier calls, and orders are persisted only to the demo SQLite store. Real carrier telephony, ASR/TTS field quality, live distributor inventory reservation, OMS writes, human-agent routing and production-scale call throughput remain out of scope.
