@@ -304,6 +304,7 @@ class LocalIntentParser:
             return None
         return translated
 
+    @staticmethod
     def _parse_json(raw: str) -> dict[str, Any] | None:
         match = re.search(r"\{.*\}", raw, flags=re.S)
         if not match:
