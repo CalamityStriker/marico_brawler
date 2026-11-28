@@ -47,6 +47,13 @@ def verified_call(engine, retailer_id="R002"):
     return call_id
 
 
+def test_instance_json_parser_is_static_and_handles_model_wrapped_json(data):
+    parser = LocalIntentParser(data)
+    result = parser._parse_json('prefix\n{"intent":"order","quantity":3}\nsuffix')
+    assert result == {"intent": "order", "quantity": 3}
+    assert parser._parse_json("model returned no JSON") is None
+
+
 def test_nlu_validation_requires_exact_catalogue_tuple(data):
     parser = LocalIntentParser(data)
     value = parsed(data, brand="Wrong brand")
