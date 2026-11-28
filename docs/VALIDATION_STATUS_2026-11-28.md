@@ -1,27 +1,23 @@
 # Delivery validation status — 2026-11-28
 
-## Verified locally from the second-pass package
+## Second-pass source is now on main
 
-- `pytest -q`: **114 passed**.
-- `python -m compileall -q app tests scripts`: passed.
-- `node --check app/static/app.js`: passed.
-- `python scripts/evaluate_nlu.py --help`: passed after fixing direct-script import-path handling.
-- Live local HTTP smoke test: `/health` returned `200` with dataset loaded; `/api/model-status` returned the safe disabled/not-loaded state; homepage returned HTTP `200`.
-- The final runnable ZIP passed its integrity check. Its SHA-256 is recorded in the delivery message.
+- The protected-workflow-safe materializer completed successfully in [run 46161329808](https://github.com/CalamityStriker/marico_brawler/actions/runs/46161329808).
+- It reconstructed the complete second-pass archive, installed application/evaluation dependencies, passed static and syntax checks, passed the complete acceptance/adversarial/scenario suite, uploaded the JUnit report, preserved protected workflow files, and committed the second-pass source.
+- The second-pass application source is present on `main` at commit `496ac40b5e46d18eb1124aa90ebf1742db991576`. The NLU evaluator is included.
+- A clean extraction of the delivered ZIP independently passed **114 tests**, Python compileall, JavaScript syntax validation, and the evaluator CLI help check. ZIP SHA-256: `92ca4186a3f43555fea306411bb8185016d3dec612f60ba167a51fbe1544701a`.
 
-## Verified by GitHub Actions
+## A100 evidence
 
-- Run [46065711750](https://github.com/CalamityStriker/marico_brawler/actions/runs/46065711750) reconstructed the second-pass project and completed dependency installation, static checks, Python compilation, JavaScript syntax validation and the full **114-test** acceptance suite successfully; it also uploaded the JUnit report.
-- The same run failed only at the final push because GitHub rejected an update to `.github/workflows/ci.yml` from the connected GitHub App due to missing workflow permission. The reconstructed second-pass source was therefore not committed to remote `main` by that job.
-- Run [46065711646](https://github.com/CalamityStriker/marico_brawler/actions/runs/46065711646) passed the existing CPU acceptance job; its A100 job was skipped.
-- Fresh run [46160943708](https://github.com/CalamityStriker/marico_brawler/actions/runs/46160943708) completed successfully: the CPU job passed, and the A100 job passed both device visibility and the complete application test suite. This run used the earlier remote baseline after a status-document update; it did not execute the second-pass ZIP or Qwen3 inference evaluation.
+- Earlier baseline A100 run [46160943708](https://github.com/CalamityStriker/marico_brawler/actions/runs/46160943708) passed A100 hardware visibility and the existing application suite.
+- The materialization run above executed the full second-pass acceptance suite on hosted CI (114 tests).
+- A fresh CI/A100 run is being triggered against the newly committed second-pass `main`; its result will be recorded separately. The Qwen3-8B inference benchmark has **not** yet been run on A100.
 
 ## Not run / not verified
 
 - Qwen3-8B inference evaluation on A100 for the second-pass revision.
-- Current-revision A100 benchmarks and GPU-hosted tests.
-- Live carrier telephony, real ASR/TTS quality, live ERP/OMS order writes, stock reservation, human-agent routing, retailer conversion uplift or production-scale traffic.
+- Live carrier telephony, real ASR/TTS quality, live ERP/OMS order writes, stock reservation, human-agent routing, retailer conversion uplift, or production-scale traffic.
 
 ## Delivery boundary
 
-The second-pass source is supplied as a runnable ZIP and is locally reproducible. Remote `main` contains this status note but still does not contain the second-pass application source. The GitHub push permission issue must be resolved before claiming that the second-pass files are live on `main`.
+The second-pass project is implemented, test-validated, packaged, and now synced to GitHub `main`. It remains a simulation/demo boundary, not a live telephony/OMS deployment. No claim is made that model inference or fine-tuning was completed on the A100.
