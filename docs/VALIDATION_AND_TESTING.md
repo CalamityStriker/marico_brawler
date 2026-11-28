@@ -1,82 +1,47 @@
 # Validation, test strategy and reproducible evidence
 
-**Test objective:** validate safety invariants and end-to-end business behaviour, not merely that endpoints return HTTP 200. Tests use the supplied synthetic dataset and never dial real contacts.
+## Automated acceptance
 
-## Test layers
+Latest clean-room local run: **115 passed**. Hosted CPU and A100-hosted application suites each also passed **115 tests**. The suite checks:
 
-| Layer | What it covers | Evidence location |
-|---|---|---|
-| Data contract | Required columns, unique IDs, foreign keys, 10 × 20 distributor/SKU coverage, nonnegative stock, price/MRP consistency, valid status labels | `tests/test_data.py` |
-| Full stock matrix | Each supplied distributor/SKU stock record is resolved against the retailer's mapped distributor; missing/zero/below-MOQ states are checked without network-wide substitution | `tests/test_engine.py` |
-| Dialogue state | Identity gate, proactive suggestion accept/decline, product selection, quantity amendment, cross-sell accept/decline, review/read-back/confirmation | `tests/test_engine.py` |
-| Adversarial safety | “Yes, but change it” cannot confirm an old basket; pack-size numerals cannot be treated as quantity; multi-SKU utterance validates atomically; no unrecognised SKU line is silently dropped | `tests/test_engine.py` |
-| Inventory & pricing | Oversell rejection, stock change between draft and final confirm, MOQ handling, distributor billing price rather than MRP, no box-to-piece guessing | `tests/test_engine.py` |
-| Consent & exceptions | Wrong person, DNC stop, callback, complaint, discount refusal, human handoff; automated selling is disabled after handoff | `tests/test_engine.py` |
-| Concurrency | Concurrent confirmations for one call create one order; simultaneous turns do not deadlock or mix session state | `tests/test_engine.py`, `tests/test_session_lifecycle.py` |
-| Resource lifecycle | Transcript capped at 80 events, active idle expiry at 30 min, closed-session expiry at 5 min, pruning remains safe while a session lock is held, 5,000-session heap/prune case | `tests/test_session_lifecycle.py` |
-| Source acceptance | All 19 supplied scenarios CS01–CS19 are replayed against their expected behaviour | `tests/test_scenario_acceptance.py` |
-| Surprise evaluation | Six explicit acceptance tests map to the six surprise themes: language switch, out-of-stock, complaint/handoff, quantity amendment, 10-box ambiguity and callback after refusal | `tests/test_surprise_scenarios.py` |
-| Simulation boundary | Call start is simulation-only, call plan disables live dialing, and no live dial/dispatch/OMS write route is exposed | `tests/test_api.py` |
-| API integration | Health, data quality, call, review and order persistence paths | `tests/test_api.py` |
-| NLU and translation guards | Typed parser schema checks, exact SKU tuple validation, protected-token restoration, native-script digit injection rejection, malformed-token rejection | `tests/test_nlu.py` |
+- Every supplied `CS01`–`CS19` scenario and six dedicated surprise cases.
+- Full 10 × 20 distributor/SKU stock matrix, catalogue/pack tuple, price, MOQ and stock freshness.
+- Identity and DNC gates, complaint/human handoff, callbacks, refusals, explicit affirmative confirmation, stale read-back invalidation on quantity changes, no inferred box conversion and atomic multi-SKU requests.
+- Concurrent confirms (24 requests for one session → exactly one persisted order), 64 concurrent turns, bounded transcript, 5,000-session pruning and TTL behaviour.
+- NLU schema/extraction validation, exact catalogue matching, and translation protected-token preservation/fail-closed behavior.
+- API simulation boundary, no live-dial or OMS-write capability, safe model-status surface and no secret disclosure.
 
-## Local result
-
-Latest local run on 2026-11-28:
-
-- **114 tests passed** (`pytest -q`).
-- Python compile: `python -m compileall -q app tests scripts`.
-- Browser JavaScript syntax: `node --check app/static/app.js`.
-- No custom fine-tuning or live telephony is part of this test result.
-
-## Mixed API and order-flow benchmark
-
-Command:
+Commands:
 
 ```bash
-python scripts/benchmark_api.py \
-  --read-requests 1000 --orders 100 --concurrency 48 \
-  --output docs/api_benchmark_local.json
-```
-
-Latest result (single local Uvicorn worker, loopback HTTP):
-
-| Measure | Result |
-|---|---:|
-| Mixed reads | 1,000 requests; 343.87 requests/sec |
-| Read latency | p50 118.56 ms; p95 220.74 ms; p99 343.63 ms |
-| Read errors | 0 |
-| End-to-end demo orders | 100; 61.99 flows/sec |
-| Order-flow latency | p50 663.22 ms; p95 960.43 ms; p99 1,063.75 ms |
-| Persisted orders | 100/100 |
-| Order-flow errors | 0 |
-
-These figures characterise a small single-process Python demo under this local harness only. They are not a multi-worker, cluster, carrier, speech or 500k/day benchmark and should not be multiplied into production capacity claims.
-
-## 500,000-attempt occupancy simulation
-
-Command:
-
-```bash
-python scripts/scale_simulation.py \
-  --attempts 500000 --hours 12 --peak-factor 1.8 \
-  --mean-duration-seconds 150 --utilisation 0.70 \
-  --seed 20261128 --output docs/scale_simulation_500k.json
-```
-
-With 500k attempts over 12 hours, a 1.8× peak-to-average arrival factor, assumed mean occupancy of 150 seconds and 70% target channel utilisation, the model gives 11.574 average attempts/sec, 20.833 assumed peak attempts/sec and 4,465 analytically sized channels. The reproducible random occupancy run observed 2,505 maximum concurrent calls (3,579 channels at 70%). The **4,465 analytic estimate is the more conservative planning number**. Duration is assumed, not measured from real calls. This does not include answer-rate amplification for 500k completed conversations, carrier CPS/trunks, ASR/TTS/model service capacity, OMS rate limits or failures.
-
-## A100 inference evaluation
-
-The permanent GitHub Actions workflow runs the same acceptance suite on the `marico` A100 runner, then evaluates `Qwen/Qwen3-8B` with `--require-cuda` against `tests/fixtures/nlu_eval.jsonl`. It uploads the full report including per-language accuracy, confusion matrix, confidence diagnostics, token throughput, latency and GPU memory. The actual report must be read before claiming the model passed its thresholds. A successful hardware check alone is not an NLU quality result.
-
-## Reproduction
-
-```bash
-pip install -r requirements.txt
 python -m compileall -q app tests scripts
 node --check app/static/app.js
 pytest -q
-python scripts/benchmark_api.py --read-requests 1000 --orders 100 --concurrency 48
-python scripts/scale_simulation.py --attempts 500000 --hours 12 --peak-factor 1.8 --mean-duration-seconds 150 --utilisation 0.70 --seed 20261128
+python scripts/evaluate_nlu.py --help
 ```
+
+## Local single-process loopback benchmark
+
+One Uvicorn worker, 48 client workers:
+- 1,000 mixed read requests: 325.35 req/s; p50 127.30 ms; p95 213.12 ms; p99 319.83 ms; zero errors.
+- 100 end-to-end demo orders: 56.64 flows/s; p50 714.86 ms; p95 1,038.03 ms; p99 1,516.49 ms; 100/100 persisted; zero errors.
+
+## Occupancy model
+
+The seeded simulation uses 500,000 attempts over 12 hours, a 1.8× peak-to-average factor, assumed 150-second mean occupancy and 70% target utilisation. It observed 2,505 peak concurrent sessions; analytic sizing is 4,465 channels. This excludes carrier CPS/trunks, retries, ASR/TTS/model concurrency and OMS limits. It is not real telephony load testing.
+
+## Final A100 run
+
+[GitHub run 46166713874](https://github.com/CalamityStriker/marico_brawler/actions/runs/46166713874) verified NVIDIA A100-SXM4-40GB, CUDA 12.4, PyTorch 2.6.0+cu124, Transformers 4.51.3 and BF16. The A100-hosted application suite passed 115 tests; occupancy and API benchmarks also passed.
+
+A100 loopback measurements: 1,000 reads at 164.58 req/s (p50 182.91 ms, p95 690.13 ms, p99 1,391.71 ms, zero errors); 100 demo orders at 25.99 flows/s (p50 1,280.82 ms, p95 1,967.88 ms, p99 2,025.04 ms, 100/100 persisted, zero errors). These are single-process harness results.
+
+## Pretrained Qwen3-8B evaluation
+
+On 121 fixed synthetic texts across 11 language groups, Qwen3-8B on the A100 reached 90.91% intent accuracy, 90.08% joint intent/slot/language accuracy, 90.91% macro-language intent accuracy, 100% SKU accuracy on SKU cases, 95.45% quantity accuracy, 100% unit accuracy and 100% language echo. Parse p95 was 2,474.67 ms; generated throughput 24.36 tokens/sec. Model load took 9.38 seconds and peak allocated memory was 15.46 GiB.
+
+The translation-preservation gate **failed**: only 7/9 regional cases (77.78%) preserved every locked product/pack/quantity/price token. Gujarati and Malayalam failed closed. The evaluator requires 100%, so the A100 workflow is red for this explicit quality gate, not because the GPU or application tests failed. Keep optional model translation disabled. The application falls back to a configured language-realisation endpoint, or the English policy-authored text when none is set. Machine-readable per-language report: `docs/evidence/a100-run-461667/nlu_gpu_evaluation.json`. Translation fluency still needs native-speaker assessment; this is not speech or field-quality evidence.
+
+## Scope limitations
+
+No live carrier telephony, consent service, audio ASR/TTS benchmark, distributor stock reservation, OMS writes, real human handoff, conversion uplift or ROI was measured. The supplied inventory snapshot is dated 2026-11-20 and is stale against the prototype's three-day freshness SLA.
