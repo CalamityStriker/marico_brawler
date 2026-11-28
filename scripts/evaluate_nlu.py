@@ -9,11 +9,15 @@ import subprocess
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+# Make direct invocation independent of cwd and PYTHONPATH (including CI runners).
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from app.data import Dataset
 from app.nlu import LocalIntentParser
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def percentile(values: list[float], q: float) -> float | None:
