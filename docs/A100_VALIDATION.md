@@ -1,34 +1,54 @@
-# A100 runner and pretrained-model validation
+# A100 runner, pretrained NLU and benchmark validation
 
-## Confirmed device and runtime
+## Hardware and software
 
-The current second-pass A100 workflow confirmed:
+GitHub Actions run [46166713874](https://github.com/CalamityStriker/marico_brawler/actions/runs/46166713874) ran the second-pass revision on the self-hosted GPU runner:
 
-- GPU: NVIDIA A100-SXM4-40GB
-- PyTorch: 2.6.0+cu124
-- CUDA runtime: 12.4
-- Transformers: 4.51.3
-- BF16 supported: true
-- Reported available device memory: 39.38 GiB
+- GPU: NVIDIA A100-SXM4-40GB; PyTorch reported 39.38 GiB total device memory.
+- CUDA 12.4; PyTorch 2.6.0+cu124; Transformers 4.51.3; BF16 supported.
+- Qwen/Qwen3-8B load time: 9.38 seconds; peak allocated GPU memory: 15.46 GiB.
 
-## Second-pass application and benchmark results
+## Application and API validation
 
-- The hosted CPU job passed the full acceptance suite.
-- The A100 job passed the application, adversarial, scenario and full stock-matrix suite.
-- The seeded 500,000-attempt occupancy simulation completed. It models 2,505 maximum observed concurrent channels and 4,465 analytic channels at 70% target utilisation, assuming a 150-second mean occupancy; this is not a carrier test.
-- The A100-hosted loopback benchmark completed 1,000 mixed reads at 166.34 requests/sec with zero errors, and 100 demo order flows at 19.21 flows/sec with zero errors; all 100 demo orders persisted. Latencies were higher than the local benchmark and are reported separately in the benchmark JSON. These measurements are for a single-process harness, not production telephony or clustered API throughput.
+- Hosted CPU acceptance suite: **115 passed**, zero failures.
+- A100-hosted application/adversarial/stock-matrix suite: **115 passed**, zero failures.
+- Python compilation and browser JavaScript syntax checks passed.
+- Seeded 500,000-attempt occupancy simulation: 2,505 simulated maximum concurrent calls; 4,465 analytic channels at 70% utilisation, assuming a 12-hour window, 1.8× peak factor and 150-second mean occupancy.
+- A100-hosted single-process loopback benchmark: 1,000 mixed reads at **164.58 requests/sec** (p50 182.91 ms, p95 690.13 ms, p99 1,391.71 ms), zero errors; 100 demo order flows at **25.99 flows/sec** (p50 1,280.82 ms, p95 1,967.88 ms, p99 2,025.04 ms), zero errors and 100/100 persisted.
 
-## Qwen3-8B evaluation attempts
+These are single-process prototype measurements, not distributed API, carrier or production capacity results.
 
-- Run `46165333615` installed the pretrained model dependencies and verified the A100, but the evaluator failed because direct script invocation could not import the application package. The project-root import path was fixed.
-- Run `46165876470` loaded the Qwen/Qwen3-8B checkpoint on the A100 and reached the model warm-up call. It then exposed a parser defect: `LocalIntentParser._parse_json` was missing its `@staticmethod` decorator, causing an instance-call TypeError. The failure was in application parser code, not a CUDA or checkpoint-load error.
-- The parser method has now been fixed, and a regression test verifies instance invocation on both valid JSON and non-JSON output. The local test suite now has 115 passing tests.
-- A fresh A100 evaluation is being run against the corrected revision. Do not claim model accuracy, per-language quality, translation success or inference throughput until its JSON report is produced and reviewed.
+## Qwen3-8B synthetic text-NLU result
+
+The fixed synthetic holdout contained 121 utterances across 11 language groups:
+
+| Measure | Result | Gate |
+|---|---:|---|
+| Parse success | 100.00% | Diagnostic |
+| Intent accuracy | 90.91% | ≥85% — pass |
+| Joint intent + slot + language accuracy | 90.08% | ≥70% — pass |
+| Macro-language intent accuracy | 90.91% | ≥75% — pass |
+| Preferred-language echo | 100.00% | ≥90% — pass |
+| SKU accuracy on SKU cases | 100.00% | Diagnostic |
+| Quantity accuracy on quantity cases | 95.45% | Diagnostic |
+| Quantity-unit accuracy | 100.00% | Diagnostic |
+| Output generation throughput | 24.36 tokens/sec | Diagnostic |
+| Parse latency | p50 1,951.98 ms; p95 2,474.67 ms | Diagnostic |
+
+Per-language intent accuracy ranged from **72.73% (Assamese)** to 100% (English, Kannada, Marathi and Odia). The holdout is synthetic text, not field speech, ASR errors or accent variation.
+
+## Translation integrity gate — NOT PASSED
+
+Nine regional translation-preservation cases were tested. Only **7/9 (77.78%)** preserved every locked product, pack, quantity and price token. Gujarati and Malayalam translations failed closed (no translation returned) because the model did not reproduce all protected tokens exactly. The evaluator requires 100% protected-slot integrity, so the model-quality step correctly exited non-zero. Overall intent/slot metrics passed; the combined language + translation admission gate did not.
+
+The application rejects unsafe/partial translations and falls back to the configured language-realisation endpoint; when no endpoint is configured, it returns the English policy-authored text. The optional model remains disabled by default. Do not enable local model translation as a production default until protected-slot integrity is 100% and native speakers review fluency.
 
 ## Evaluation and training policy
 
-The evaluation uses a fixed, synthetic 121-example multilingual holdout (11 languages × 11 classes) plus nine protected-slot translation cases. The model is advisory only: deterministic commercial validation remains authoritative. Custom fine-tuning is not justified by the supplied data because it includes no real call audio and lacks an adequately sized independently labelled utterance corpus; training on the small synthetic dialogue set would risk overfitting.
+This is pretrained inference evaluation, not custom fine-tuning. The challenge files contain no real, consented call audio or adequately sized independently reviewed utterance corpus; fine-tuning on the small synthetic samples would risk overfitting. Mechanical token integrity is not BLEU/COMET or human preference evaluation. Native-speaker review remains mandatory.
 
 ## Operational boundary
 
-The browser demo does not place carrier calls, and orders are persisted only to the demo SQLite store. Real carrier telephony, ASR/TTS field quality, live distributor inventory reservation, OMS writes, human-agent routing and production-scale call throughput remain out of scope.
+No real calls, carrier CPS/trunks, streaming ASR/TTS quality, live stock reservation, distributor dispatch, OMS writes, human-agent routing or field conversion uplift were tested. The 500k/day simulation excludes retry amplification, carrier limits, speech/model concurrency and OMS rate limits.
+
+Machine-readable evidence is in `docs/evidence/a100-run-461667/`.
