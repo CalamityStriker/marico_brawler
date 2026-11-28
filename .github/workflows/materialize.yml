@@ -85,6 +85,11 @@ jobs:
           path: marico-second-pass-tests.xml
           if-no-files-found: ignore
 
+      - name: Preserve protected workflow files for the GitHub App token
+        run: |
+          # Keep existing tracked workflow files unchanged; the App token cannot push workflow edits.
+          git restore --source=HEAD -- .github/workflows/
+
       - name: Commit complete second-pass project
         shell: bash
         run: |
